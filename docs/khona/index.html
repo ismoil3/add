@@ -86,10 +86,18 @@
   .section-box { overflow-x: auto; }
   .section-box svg { display: block; width: 100%; min-width: 520px; height: auto; }
   .note { font-size: 13px; color: var(--muted); margin: 0; }
-  .plans { display: grid; grid-template-columns: minmax(0, 760px); gap: 14px; }
+  .plans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .plan { display: grid; gap: 6px; text-align: left; font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; min-width: 0; }
   .plan.on { border-color: var(--line); }
   .plan svg { width: 100%; height: auto; display: block; font-family: var(--body); }
+  .plans { --dx: #c62828; --dz: #1257c4; --df: #7b1fa2; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plans { --dx: #ff8f85; --dz: #8fb8ff; --df: #dba6ff; } }
+  :root[data-theme="dark"] .plans { --dx: #ff8f85; --dz: #8fb8ff; --df: #dba6ff; }
+  .plan .dx { stroke: var(--dx); stroke-width: 1.3; } .plan .dz { stroke: var(--dz); stroke-width: 1.3; }
+  .plan .tx { fill: var(--dx); } .plan .tz { fill: var(--dz); }
+  .plan .df { stroke: var(--df); stroke-width: 1.6; } .plan .tf { fill: var(--df); } .kf { color: var(--df); }
+  .plan-k { font-size: 14px; } .kx { color: var(--dx); } .kz { color: var(--dz); }
+  .plan-s { display: block; overflow-x: auto; min-width: 0; } .plan-s svg { min-width: 640px; }
   .plan-h { font-weight: 600; font-family: var(--display); }
   .plan-n { font-size: 14px; font-variant-numeric: tabular-nums; }
   .plan-t { font-size: 13px; color: var(--muted); }
@@ -473,14 +481,14 @@
     for (let x = x0 + 0.06; x < x1 - 0.03; x += 0.14) box(parent, x, x + 0.025, y + 0.08, y + h, z - 0.015, z + 0.015, metal);
   }
 
-  function label(text, color) {
+  function label(text, color, bg) {
     const c = document.createElement("canvas");
     const ctx = c.getContext("2d");
     const fs = 44;
     ctx.font = `600 ${fs}px Inter, system-ui, sans-serif`;
     c.width = Math.ceil(ctx.measureText(text).width + 36); c.height = fs + 24;
     ctx.font = `600 ${fs}px Inter, system-ui, sans-serif`;
-    ctx.fillStyle = "rgba(255,255,255,0.93)";
+    ctx.fillStyle = bg || "rgba(255,255,255,0.93)";
     const r = 14;
     ctx.beginPath();
     ctx.moveTo(r, 0); ctx.arcTo(c.width, 0, c.width, c.height, r); ctx.arcTo(c.width, c.height, 0, c.height, r);
@@ -490,6 +498,7 @@
     ctx.fillText(text, 18, c.height / 2 + 2);
     const tex = new THREE.CanvasTexture(c);
     tex.minFilter = THREE.LinearFilter;
+    if (bg) tex.encoding = THREE.sRGBEncoding;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
     s.scale.set(0.42 * c.width / c.height, 0.42, 1);
     s.renderOrder = 10;
@@ -850,7 +859,16 @@
     },
   ];
   let VAR = 0;
-  const roomArea = (r) => Math.max(0, (r[4] - r[2] - 0.1) * (r[5] - r[3] - 0.1));
+  // clear faces of a room: outer walls are given at their inner face, inner walls at the centre line (10 cm to each side)
+  const clear = (r, v = VARS[VAR]) => {
+    const eq = (a, b) => Math.abs(a - b) < 0.001;
+    return { x0: r[2] + (eq(r[2], F2X0 + W2) ? 0 : 0.1), x1: r[4] - (eq(r[4], F2X1 - W2) ? 0 : 0.1),
+             z0: r[3] + (eq(r[3], v.w0 + W2) ? 0 : 0.1), z1: r[5] - (eq(r[5], v.w1 - W2) ? 0 : 0.1) };
+  };
+  const m2 = (n) => n.toFixed(2).replace(".", ",");
+  const DIMF = "#7b1fa2";                         // purple: free space by the stair
+  const DIMX = "#c62828", DIMZ = "#1257c4";      // red: along the street, blue: depth
+  const roomArea = (r) => { const q = clear(r); return (q.x1 - q.x0) * (q.z1 - q.z0); };
   const FL = { A: "А", B: "Б", D: "В" };
   const flatsOf = (v) => ["A", "B", "D"].filter((f) => v.rooms.some((r) => r[0] === f));
   const flatLine = (v) => flatsOf(v).map((f) => `Хонаи ${FL[f]} ≈ ${fmt(flatArea(v, f), 0)} м²`).join(" · ");
@@ -933,9 +951,32 @@
         const d = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 24), lamp);
         d.position.set(ox + cxm, yT - 0.02, czm); f2.add(d);
       }
-      const t = f === "C" ? "Зина ↓ · даҳлези умумӣ" : `${FL[f]} · ${n} · ${fmt(r[4] - r[2] - 0.1, 1)} × ${fmt(r[5] - r[3] - 0.1, 1)} м`;
-      const sp = label(t, "#" + col[f].toString(16).padStart(6, "0"));
-      sp.position.set(ox + cxm, y0 + (f === "C" ? 0.5 : 0.15), czm); f2dims.add(sp);
+      const q = clear(r), small = roomArea(r) < 8, yD = yT + 0.05;
+      const sp = label(f === "C" ? "Даҳлез ва зина" : small ? n : `${FL[f]} · ${n}`, "#" + col[f].toString(16).padStart(6, "0"));
+      sp.scale.multiplyScalar(small ? 0.6 : 0.85);
+      sp.position.set(ox + cxm + (small ? 0.15 : 0), yD, czm + (small ? 0.3 : 0)); f2dims.add(sp);
+      // sizes beside the walls, at wall-top height: red along the street wall, blue along the left wall
+      const e = 0.12, bar = (a0, a1, b0, b1, c) => box(f2dims, a0, a1, yD, yD + 0.03, b0, b1, new THREE.MeshBasicMaterial({ color: new THREE.Color(c).convertSRGBToLinear() }), false);
+      const zx = q.z0 + e, xz = q.x0 + e;
+      bar(q.x0, q.x1, zx - 0.025, zx + 0.025, DIMX);
+      [q.x0, q.x1 - 0.05].forEach((a) => bar(a, a + 0.05, zx - 0.1, zx + 0.1, DIMX));
+      bar(xz - 0.025, xz + 0.025, q.z0, q.z1, DIMZ);
+      [q.z0, q.z1 - 0.05].forEach((a) => bar(xz - 0.1, xz + 0.1, a, a + 0.05, DIMZ));
+      const lx = label(m2(q.x1 - q.x0), "#ffffff", DIMX), lz = label(m2(q.z1 - q.z0), "#ffffff", DIMZ);
+      [lx, lz].forEach((o) => { o.scale.multiplyScalar(small ? 0.6 : 0.85); o.renderOrder = 11; f2dims.add(o); });
+      if (f === "C") {
+        // free space: stair head to the opposite wall, and the passage beside the stair
+        bar(q.x0, SHAFT.x0, 2.77, 2.83, DIMF); bar(6.77, 6.83, q.z0, SHAFT.z0, DIMF);
+        [q.x0, SHAFT.x0 - 0.05].forEach((a) => bar(a, a + 0.05, 2.7, 2.9, DIMF));
+        [q.z0, SHAFT.z0 - 0.05].forEach((a) => bar(6.7, 6.9, a, a + 0.05, DIMF));
+        [[(q.x0 + SHAFT.x0) / 2, 2.8, SHAFT.x0 - q.x0], [6.8, (q.z0 + SHAFT.z0) / 2 + 0.15, SHAFT.z0 - q.z0]].forEach(([x, z, d]) => {
+          const l = label(m2(d), "#ffffff", DIMF); l.scale.multiplyScalar(0.85); l.renderOrder = 11;
+          l.position.set(ox + x, yD, z); f2dims.add(l);
+        });
+        sp.position.z = 1.5; sp.position.x = ox + 2.9;
+      }
+      lx.position.set(ox + (q.x0 + q.x1) / 2 + (small ? 0.2 : 0), yD, zx);
+      lz.position.set(ox + xz + (small ? 0.05 : 0.15), yD, (q.z0 + q.z1) / 2 + (small ? 0.1 : 0));
     });
     [[0, -1.5], [-1, 2.5], [8.5, -1.5], [11, 2.5]].forEach(([x, z]) => {
       const pl = new THREE.PointLight(0xffe9c4, 0.3, 8, 1.6);
@@ -986,27 +1027,37 @@
         }
       });
       v.rooms.forEach((r) => {
-        const [f, n, x0, z0, x1, z1] = r, cx = X((x0 + x1) / 2), cy = Y((z0 + z1) / 2);
-        if (f === "C") { s += `<text transform="translate(${X(4.62)} ${Y(2.65)}) rotate(-90)" text-anchor="middle" font-size="9" fill="var(--fg)">умумӣ</text>`; return; }
-        const big = roomArea(r) > 8 && x1 - x0 > 2.6 && z1 - z0 > 2.6, fs = big ? 15.5 : 9.5;
-        const vert = !big && (z1 - z0) > (x1 - x0) * 1.6;
-        const size = `${fmt(x1 - x0 - 0.1, 1)} × ${fmt(z1 - z0 - 0.1, 1)} м`;
-        const at = (dy) => vert ? `transform="translate(${cx + dy} ${cy}) rotate(-90)" x="0" y="0"` : `x="${cx}" y="${cy + dy}"`;
-        if (big) {
-          s += `<text ${at(-10)} text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--fg)">${esc(FL[f] + " · " + n)}</text>`;
-          s += `<text ${at(10)} text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">${size}</text>`;
-          s += `<text ${at(28)} text-anchor="middle" font-size="14" fill="var(--muted)">${fmt(roomArea(r), 1)} м²</text>`;
-        } else {
-          s += `<text ${at(vert ? -2 : -3)} text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--fg)">${esc(n)}</text>`;
-          s += `<text ${at(vert ? 9 : 9)} text-anchor="middle" font-size="9" fill="var(--fg)">${size}</text>`;
+        const [f, n] = r, q = clear(r, v), small = roomArea(r) < 8;
+        const ax = X(q.x0), bx = X(q.x1), ay = Y(q.z0), by = Y(q.z1), cx = (ax + bx) / 2, cy = (ay + by) / 2;
+        const o = small ? 5 : 7, fs = small ? 8.5 : 13, tk = 3;
+        const ln = (a, b, c, d, cl) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${cl}"/>`;
+        // red: size along the street, beside the upper wall
+        s += ln(ax, ay + o, bx, ay + o, "dx") + ln(ax + 0.7, ay + o - tk, ax + 0.7, ay + o + tk, "dx") + ln(bx - 0.7, ay + o - tk, bx - 0.7, ay + o + tk, "dx");
+        s += `<text x="${cx + (small ? 4 : 0)}" y="${ay + o + fs}" text-anchor="middle" font-size="${fs}" font-weight="700" class="tx">${m2(q.x1 - q.x0)}</text>`;
+        // blue: depth, beside the left wall
+        s += ln(ax + o, ay, ax + o, by, "dz") + ln(ax + o - tk, ay + 0.7, ax + o + tk, ay + 0.7, "dz") + ln(ax + o - tk, by - 0.7, ax + o + tk, by - 0.7, "dz");
+        s += `<text transform="translate(${ax + o + fs - 1} ${cy + (small ? 5 : 0)}) rotate(-90)" text-anchor="middle" font-size="${fs}" font-weight="700" class="tz">${m2(q.z1 - q.z0)}</text>`;
+        if (f === "C") {
+          const zl = Y(2.6), sx = X(SHAFT.x0), xl = X(6.8), sz = Y(SHAFT.z0);
+          s += ln(ax, zl, sx, zl, "df") + ln(ax + 0.7, zl - tk, ax + 0.7, zl + tk, "df") + ln(sx - 0.7, zl - tk, sx - 0.7, zl + tk, "df");
+          s += `<text x="${(ax + sx) / 2 + 8}" y="${zl + 13}" text-anchor="middle" font-size="13" font-weight="700" class="tf">${m2(SHAFT.x0 - q.x0)}</text>`;
+          s += ln(xl, ay, xl, sz, "df") + ln(xl - tk, ay + 0.7, xl + tk, ay + 0.7, "df") + ln(xl - tk, sz - 0.7, xl + tk, sz - 0.7, "df");
+          s += `<text x="${xl + 5}" y="${(ay + sz) / 2 + 9}" font-size="13" font-weight="700" class="tf">${m2(SHAFT.z0 - q.z0)}</text>`;
+          s += `<text x="${X(3.1)}" y="${Y(1.7)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--fg)">Даҳлез</text>`;
+          return;
         }
+        if (small) { s += `<text x="${cx + 6}" y="${cy + 10}" text-anchor="middle" font-size="${bx - ax < 50 ? 6.6 : 7.5}" font-weight="600" fill="var(--fg)">${n === "Ҳоҷатхона" ? "Ҳоҷат" : esc(n)}</text>`; return; }
+        s += `<text x="${cx + 8}" y="${cy + 6}" text-anchor="middle" font-size="${bx - ax < 100 ? 11 : 13}" font-weight="600" fill="var(--fg)">${esc(FL[f] + " · " + n)}</text>`;
+        s += `<text x="${cx + 8}" y="${cy + 22}" text-anchor="middle" font-size="12" fill="var(--muted)">${fmt(roomArea(r), 1)} м²</text>`;
       });
       s += `<text x="${X(F2X1)}" y="${Y(v.z0) - 20}" text-anchor="end" font-size="11" fill="var(--muted)">кӯча ↑</text>`;
-      s += `<line x1="${X(F2X0)}" y1="${Y(v.z0) - 16}" x2="${X(F2X1)}" y2="${Y(v.z0) - 16}" stroke="var(--fg)"/><text x="${X(4.5)}" y="${Y(v.z0) - 20}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">17,0 м</text>`;
-      s += `<line x1="${X(F2X0) - 16}" y1="${Y(v.z0)}" x2="${X(F2X0) - 16}" y2="${Y(v.z1)}" stroke="var(--fg)"/><text transform="translate(${X(F2X0) - 20} ${Y((v.z0 + v.z1) / 2)}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">${fmt(v.z1 - v.z0, 1)} м</text>`;
-      s += `<p></p></svg>`.replace("<p></p>", "");
+      s += `<line x1="${X(F2X0)}" y1="${Y(v.z0) - 16}" x2="${X(F2X1)}" y2="${Y(v.z0) - 16}" class="dx"/><text x="${X(4.5)}" y="${Y(v.z0) - 20}" text-anchor="middle" font-size="13" font-weight="700" class="tx">17,00 м</text>`;
+      s += `<line x1="${X(F2X0) - 16}" y1="${Y(v.z0)}" x2="${X(F2X0) - 16}" y2="${Y(v.z1)}" class="dz"/><text transform="translate(${X(F2X0) - 20} ${Y((v.z0 + v.z1) / 2)}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" class="tz">${m2(v.z1 - v.z0)} м</text>`;
+      s += "</svg>";
       return `<button type="button" class="plan${i === VAR ? " on" : ""}" data-v="${i}" aria-pressed="${i === VAR}">
-        <span class="plan-h">Нақшаи ошёнаи 2</span>${s}
+        <span class="plan-h">Нақшаи ошёнаи 2</span>
+        <span class="plan-k"><b class="kx">Сурх</b> — дарозӣ дар тӯли кӯча, м · <b class="kz">Кабуд</b> — умқ (аз кӯча ба ҳавлӣ), м · <b class="kf">Бунафш</b> — ҷойи озоди назди зина, м. Аз девор то девор.</span>
+        <span class="plan-s">${s}</span>
         <span class="plan-n">${flatLine(v)}</span>
         <span class="plan-t">${esc(v.text)}</span></button>`;
     }).join("");
@@ -1191,7 +1242,7 @@
       state.ceiling = false;
       const siteView = state.level !== "b";
       const up = state.level === "2" || state.level === "all";
-      const cx = siteView ? ox + 4.5 : 0, cy = siteView ? (up ? G0 + 2.5 : G0) : 0.4, cz = siteView ? 1.25 : 0, dd = siteView ? (up ? 20 : 17) : d;
+      const cx = siteView ? ox + 4.5 : 0, cy = siteView ? (up ? G0 + 2.5 : G0) : 0.4, cz = siteView ? 1.25 : 0, dd = siteView ? (state.level === "2" ? 15 : up ? 20 : 17) : d;
       controls.target.set(cx, cy, cz);
       if (kind === "top") camera.position.set(cx, cy + dd * 1.9, cz + 0.01);
       else if (kind === "side") camera.position.set(cx, cy + 0.8, cz + dd * 1.6);
