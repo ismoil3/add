@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Хона</title>
+<meta name="claude:search" content="Модели 3D-и хона бо таҳхона, ошёнаи 1 ва ошёнаи 2 (17 × 10 м, ду хонаи алоҳида). Моделро гардонед, сатҳро интихоб кунед ва аз дарун гардиш кунед. Дар поён буриш, андозаҳо ва ҳисоби тахминии ригел, сутун ва тумба.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
@@ -133,7 +134,7 @@
 <div class="wrap">
   <header>
     <h1>Хона</h1>
-    <p class="lead" id="lead">Ошёнаи 1: хонаи 9 × 8 м бо ду ҳуҷра, ошхона, даҳлез ва зина, айвон, боғча ва ду гузаргоҳи мошин. Таҳхона 13 × 8 м дар зери он: қисми 9 × 8 м бо баландии 2,50 м ва қисми 4 × 8 м (зери гузаргоҳи рост), ки 50 см пасттар аст. Сатҳро интихоб кунед, «Аз дарун»-ро пахш кунед.</p>
+    <p class="lead" id="lead">Ошёнаи 2: 17 × 10 м, ду хонаи алоҳида (ҳар кадом 2 ҳуҷраи дарун-ба-дарун, ҳаммом бо ҳоҷатхона), консол 2 м ба тарафи айвон. Ошёнаи 1: хонаи 9 × 8 м бо ду ҳуҷра, ошхона, даҳлез ва зина, айвон, боғча ва ду гузаргоҳи мошин. Таҳхона 13 × 8 м дар зери он: қисми 9 × 8 м бо баландии 2,50 м ва қисми 4 × 8 м (зери гузаргоҳи рост), ки 50 см пасттар аст. Сатҳро интихоб кунед, «Аз дарун»-ро пахш кунед.</p>
   </header>
 
   <div class="stage" id="stage">
@@ -146,6 +147,7 @@
       </div>
       <div class="grp">
         <button type="button" id="lv-all" aria-pressed="true">Ҳама</button>
+        <button type="button" id="lv-2" aria-pressed="false">Ошёнаи 2</button>
         <button type="button" id="lv-1" aria-pressed="false">Ошёнаи 1</button>
         <button type="button" id="lv-b" aria-pressed="false">Таҳхона</button>
       </div>
@@ -210,6 +212,18 @@
       <ul class="note" id="calc-note"></ul>
     </div>
   </div>
+
+  <div class="panel" id="struct-panel">
+    <h2>Конструксия: ригел, сутун, тумба (ҳисоби тахминӣ)</h2>
+    <p class="note">Ҳисоби пешакӣ барои нарх ва фаҳмиш аст, на барои сохтан. Минтақаи сейсмикии 8–9 балл: арматура ва андозаҳои ниҳоиро муҳандиси конструктор ҳисоб ва имзо мекунад.</p>
+    <div class="section-box">
+      <table>
+        <thead><tr><th>Унсур</th><th>Андоза, см</th><th class="n">Шумора</th><th>Арматура / эзоҳ</th></tr></thead>
+        <tbody id="struct"></tbody>
+      </table>
+    </div>
+    <ul class="note" id="struct-note"></ul>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -217,7 +231,7 @@
 <script>
 (function () {
   const DEF = { la: 9, lb: 4, w: 8, ha: 2.5, hb: 2, drop: 0.5 };
-  const ARTIFACT_URL = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : "https://claude.ai/artifact/EJ4hAjPUMCqx8e63xDN1rq";
+  const ARTIFACT_URL = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : "https://claude.ai/artifact/UmQVLPWhvFZJSGgMPxiJWU";
   const SHARE_ORDER = ["la", "lb", "w", "ha", "hb", "drop"];
   const P = Object.assign({}, DEF);
   const ids = Object.keys(DEF);
@@ -334,11 +348,14 @@
   scene.add(root);
   let ox = 0;
   // first floor (from the plan): ±0,000 sits on top of the basement ceiling
-  let f1, f1ceil, f1dims, f1base, fillB, stairDown;
+  let f1, f1ceil, f1dims, f1base, fillB, stairDown, f2, f2roof, f2dims;
   let G0 = 0, F1 = 0;               // ground level, finished floor of floor 1
   const H1 = 3.0, H1F = 3.3;         // clear height, floor-to-floor
   const W1 = 0.4, WI = 0.2;          // outer and inner wall thickness on floor 1
   let solids1 = [];                  // walls you can't walk through on floor 1 (plan rects)
+  // floor 2: 17 × 10 m from axis 1 (x = −4) to axis 5 (x = 13), z −4 (street) … +6 (2 m console over the porch)
+  const F2X0 = -4, F2X1 = 13, F2Z0 = -4, F2Z1 = 6, H2 = 3.0, W2 = 0.3, SL2 = 0.3;
+  let F2 = 0, solids2 = [];
 
   // box in plan coordinates: x along the 13 m, y up, z across the 8 m
   // m: material, a texture kind, or {top, side} kinds
@@ -521,7 +538,8 @@
     disposeAll(root);
     root = new THREE.Group(); walls = new THREE.Group(); ceiling = new THREE.Group(); dims = new THREE.Group();
     f1 = new THREE.Group(); f1ceil = new THREE.Group(); f1dims = new THREE.Group(); f1base = new THREE.Group(); fillB = new THREE.Group(); stairDown = new THREE.Group();
-    root.add(walls, ceiling, dims, f1, f1ceil, f1dims, f1base, fillB, stairDown);
+    f2 = new THREE.Group(); f2roof = new THREE.Group(); f2dims = new THREE.Group();
+    root.add(walls, ceiling, dims, f1, f1ceil, f1dims, f1base, fillB, stairDown, f2, f2roof, f2dims);
     scene.add(root);
 
     const G = layout();
@@ -647,6 +665,7 @@
     if (yBt < P.ha) dim(P.la + T + 0.1, yBt, w2 - 0.6, P.la + T + 0.1, P.ha, w2 - 0.6, "−" + fmt((P.ha - yBt) * 100, 0) + " см", 0xb0352b);
 
     buildF1(G);
+    buildF2();
     applyVis();
     drawSection(G);
     calc(G);
@@ -730,7 +749,7 @@
     // no free-standing column in the middle of the house (grid point 3Б is left out)
     gx.forEach(([a, b]) => gz.forEach(([c, d]) => { if (a === 4.3 && c === -0.2) return; colAt(a, b, c, d, H1); }));
     // edge columns of the driveways carry floors 2–3
-    [[-4.5, -4.1], [12.6, 13]].forEach(([a, b]) => gz.forEach(([c, d]) => colAt(a, b, c, d, H1F)));
+    [[-4.0, -3.6], [12.6, 13]].forEach(([a, b]) => gz.forEach(([c, d]) => colAt(a, b, c, d, H1)));
 
     // ceiling of floor 1 (toggle), with the stair opening
     const cc = { top: "concrete", side: "plaster" };
@@ -775,21 +794,125 @@
     dd(9.6, -4, 9.6, 4, "8 м");
   }
 
+
+  // ---------- floor 2 (17 × 10 m): two flats, frame of rigels and columns ----------
+  function buildF2() {
+    const yS = F1 + H1;                 // underside of the floor-2 slab (= top of floor-1 walls)
+    F2 = yS + SL2;                      // floor 2 = floor 1 + 3,3 m, where the U-stair arrives
+    solids2 = [];
+    const y0 = F2, yT = F2 + H2;
+    const fl = { top: "tile", side: "concrete" };
+    // slab with the stair opening (x 5,1 … 8,6, z 1,6 … 3,6)
+    box(f2, F2X0, F2X1, yS, F2, F2Z0, SHAFT.z0, fl);
+    box(f2, F2X0, SHAFT.x0, yS, F2, SHAFT.z0, SHAFT.z1, fl);
+    box(f2, SHAFT.x1, F2X1, yS, F2, SHAFT.z0, SHAFT.z1, fl);
+    box(f2, F2X0, F2X1, yS, F2, SHAFT.z1, F2Z1, fl);
+    // rigels under the slab: 40 × 50 (20 cm below a 30 cm slab), axis Б between 2 and 4 spans 9 m → 40 × 80
+    const rg = "concrete", d1 = 0.2;
+    [-4, 0, 4].forEach((z) => {
+      const zz0 = z === -4 ? -4 : z - 0.2, zz1 = z === -4 ? -3.6 : z + 0.2;
+      box(f2, F2X0, F2X1, yS - d1, yS, zz0, zz1, rg);
+    });
+    box(f2, 0, 9, yS - 0.5, yS - d1, -0.2, 0.2, rg);                     // deep rigel on axis Б (no column 3Б below)
+    [[-4, -3.6], [0, 0.4], [4.3, 4.7], [8.6, 9], [12.6, 13]].forEach(([a, b]) => {
+      box(f2, a, b, yS - d1, yS, -4, 4, rg);                             // rigels across, on the column lines
+      box(f2, a, b, yS - 0.3, yS, 4, 4.6, rg);                           // console root 40 × 60
+      box(f2, a, b, yS - 0.1, yS, 4.6, F2Z1, rg);                        // console tapering to the tip
+    });
+    box(f2, F2X0, F2X1, yS - 0.1, yS, F2Z1 - 0.3, F2Z1, rg);              // edge beam at the console tip
+
+    // outer walls 30 cm, inside the 17 × 10 outline
+    const win = (a, b, lo = 0.9, hi = 2.3) => ({ a, b, lo, hi, type: "win" });
+    const open = (a, b) => ({ a, b, lo: 0, hi: 2.1, type: "open" });
+    wallAlong(f2, "x", F2X0, F2X1, F2Z0, F2Z0 + W2, y0, yT, [win(-2.6, -1.0), win(1.4, 3.0), win(6.0, 7.6), win(10.0, 11.6)], solids2);           // street
+    wallAlong(f2, "x", F2X0, F2X1, F2Z1 - W2, F2Z1, y0, yT, [win(-2.6, -1.1), win(0.0, 1.2), win(5.0, 6.0), win(7.3, 8.1, 1.5, 2.2), win(10.3, 11.8)], solids2); // back, over the porch
+    wallAlong(f2, "z", F2Z0 + W2, F2Z1 - W2, F2X0, F2X0 + W2, y0, yT, [win(-2.6, -1.0), win(2.2, 3.6)], solids2);   // left
+    wallAlong(f2, "z", F2Z0 + W2, F2Z1 - W2, F2X1 - W2, F2X1, y0, yT, [win(-2.6, -1.0), win(2.6, 4.0)], solids2);   // right
+    // inner walls 20 cm
+    const t2 = 0.1;
+    wallAlong(f2, "z", F2Z0 + W2, F2Z1 - W2, 4.6 - t2, 4.6 + t2, y0, yT, [open(1.0, 1.9)], solids2);                    // flat A | hall, flat B
+    wallAlong(f2, "x", F2X0 + W2, 4.6 - t2, 0.6 - t2, 0.6 + t2, y0, yT, [open(-1.2, -0.3), open(2.9, 3.8)], solids2);   // A: room 1 | room 2, hall
+    wallAlong(f2, "z", 0.6 + t2, F2Z1 - W2, 2.0 - t2, 2.0 + t2, y0, yT, [open(4.7, 5.5)], solids2);                     // A: room 2 | entry, bath, closet
+    wallAlong(f2, "x", 2.0 + t2, 4.6 - t2, 2.4 - t2, 2.4 + t2, y0, yT, [open(3.4, 4.1)], solids2);                      // A: entry | bath
+    wallAlong(f2, "x", 2.0 + t2, 4.6 - t2, 4.4 - t2, 4.4 + t2, y0, yT, [], solids2);                                    // A: bath | closet
+    wallAlong(f2, "x", 4.6 + t2, F2X1 - W2, 0.8 - t2, 0.8 + t2, y0, yT, [open(5.6, 6.5), open(10.6, 11.5)], solids2);   // B: room 1 | hall, room 2
+    wallAlong(f2, "z", 0.8 + t2, F2Z1 - W2, 9.0 - t2, 9.0 + t2, y0, yT, [open(4.4, 5.2)], solids2);                     // B: room 2 | hall, bath
+    wallAlong(f2, "x", 6.4 + t2, 9.0 - t2, SHAFT.z1 - t2, SHAFT.z1 + t2, y0, yT, [], solids2);                          // hall | B bath
+    wallAlong(f2, "z", SHAFT.z1 + t2, F2Z1 - W2, 6.4 - t2, 6.4 + t2, y0, yT, [], solids2);                              // hall | B bath
+    // bathrooms: bath tub, toilet, basin (simple blocks)
+    const san = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.3 });
+    const fix = (x0, x1, z0, z1, h) => { box(f2, x0, x1, y0, y0 + h, z0, z1, san); solids2.push({ x0, x1, z0, z1 }); };
+    fix(2.1, 2.8, 2.5, 4.3, 0.55);      // A: bath tub
+    fix(3.9, 4.45, 3.7, 4.3, 0.45);     // A: toilet
+    fix(4.0, 4.5, 2.6, 3.1, 0.85);      // A: basin
+    fix(6.5, 7.2, 3.7, 5.5, 0.55);      // B: bath tub
+    fix(8.3, 8.9, 5.1, 5.65, 0.45);     // B: toilet
+    fix(8.4, 8.9, 3.8, 4.3, 0.85);      // B: basin
+    // guard rails round the stair opening
+    railing(SHAFT.x0, SHAFT.x1, SHAFT.z0, SHAFT.z0, y0, 0.95, f2);
+    railing(SHAFT.x1, SHAFT.x1, SHAFT.z0, SHAFT.z1, y0, 0.95, f2);
+    railing(SHAFT.x0, 6.4, SHAFT.z1, SHAFT.z1, y0, 0.95, f2);
+    solids2.push({ x0: SHAFT.x0, x1: SHAFT.x1, z0: SHAFT.z0, z1: SHAFT.z1 });
+    // columns 40 × 40 on the grid (none above the console, none at 3Б)
+    const cx = [[-4, -3.6], [0, 0.4], [4.3, 4.7], [8.6, 9], [12.6, 13]], cz = [[-4, -3.6], [-0.2, 0.2], [3.6, 4]];
+    cx.forEach(([a, b]) => cz.forEach(([c, d]) => {
+      if (a === 4.3 && c === -0.2) return;
+      box(f2, a - 0.01, b + 0.01, y0, yT, c - 0.01, d + 0.01, "concrete");
+      solids2.push({ x0: a, x1: b, z0: c, z1: d });
+    }));
+    // roof slab (toggle)
+    box(f2roof, F2X0, F2X1, yT, yT + SL2, F2Z0, F2Z1, { top: "concrete", side: "plaster" });
+    // lights
+    [[0, -1.8], [-1, 3.2], [8.6, -1.8], [11, 3.2], [5.5, 1.2]].forEach(([x, z]) => {
+      const d = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 24), lamp);
+      d.position.set(ox + x, yT - 0.02, z); f2.add(d);
+    });
+    [[0, -1.5], [-1, 3], [8.5, -1.5], [11, 3]].forEach(([x, z]) => {
+      const pl = new THREE.PointLight(0xffe9c4, 0.3, 8, 1.6);
+      pl.position.set(ox + x, yT - 0.4, z); f2.add(pl);
+    });
+    // names and sizes
+    const tag = (x, z, text, color = 0x1d2420, y = y0 + 0.15) => {
+      const sp = label(text, "#" + color.toString(16).padStart(6, "0"));
+      sp.position.set(ox + x, y, z); f2dims.add(sp);
+    };
+    tag(0.2, -1.6, "Хонаи А · Ҳуҷраи 1 · 34 м²", 0x8a5523);
+    tag(-0.9, 3.2, "А · Ҳуҷраи 2 · 28 м²", 0x8a5523);
+    tag(3.3, 1.5, "А · даҳлез");
+    tag(3.3, 3.4, "А · ҳаммом+ҳоҷ.");
+    tag(3.3, 5.2, "А · ҷевон");
+    tag(8.7, -1.6, "Хонаи Б · Ҳуҷраи 1 · 35 м²", 0x2f5d86);
+    tag(10.9, 2.6, "Б · Ҳуҷраи 2 · 17 м²", 0x2f5d86);
+    tag(7.7, 4.8, "Б · ҳаммом+ҳоҷ.");
+    tag(5.5, 4.8, "Даҳлези умумӣ");
+    tag(6.85, 2.6, "Зина ↓", 0x1d2420, y0 + 0.4);
+    const dd = (x0, z0, x1, z1, t, y = y0 + 0.08) => {
+      f2dims.add(dimLine(V(x0, y, z0), V(x1, y, z1), 0x8a5523));
+      const sp = label(t, "#8a5523"); sp.position.copy(V((x0 + x1) / 2, y, (z0 + z1) / 2)); f2dims.add(sp);
+    };
+    dd(F2X0, F2Z0 - 0.6, F2X1, F2Z0 - 0.6, "17 м");
+    dd(F2X1 + 0.6, F2Z0, F2X1 + 0.6, F2Z1, "10 м");
+    dd(F2X0 - 0.6, 4, F2X0 - 0.6, F2Z1, "консол 2 м");
+  }
+
   // ---------- view state ----------
   const state = { ceiling: false, dims: true, view: "3d", level: "all" };
   function applyVis() {
     const L = state.level;
-    walls.visible = L !== "1";
+    walls.visible = L === "all" || L === "b";
     dims.visible = state.dims && L === "b";
     ceiling.visible = L === "all" ? true : L === "b" && state.ceiling;
     f1.visible = L !== "b";
-    f1dims.visible = state.dims && L !== "b";
-    f1ceil.visible = L !== "b" && state.ceiling;
-    f1base.visible = L === "1";
+    f1dims.visible = state.dims && L === "1";
+    f1ceil.visible = L === "1" && state.ceiling;
+    f1base.visible = L === "1" || L === "2";
     fillB.visible = L === "all";
+    f2.visible = L === "all" || L === "2";
+    f2dims.visible = state.dims && L === "2";
+    f2roof.visible = L === "all" || (L === "2" && state.ceiling);
   }
   function setPressed() {
-    ["all", "1", "b"].forEach((k) => document.getElementById("lv-" + k).setAttribute("aria-pressed", String(state.level === k)));
+    ["all", "2", "1", "b"].forEach((k) => document.getElementById("lv-" + k).setAttribute("aria-pressed", String(state.level === k)));
     ["3d", "in", "top", "side"].forEach((k) => document.getElementById("v-" + k).setAttribute("aria-pressed", String(state.view === k)));
     document.getElementById("t-ceil").setAttribute("aria-pressed", String(state.ceiling));
     document.getElementById("t-dim").setAttribute("aria-pressed", String(state.dims));
@@ -801,6 +924,7 @@
   const fp = { x: 4.45, z: 0, yaw: 0.9, pitch: -0.08, tYaw: 0.9, tPitch: -0.08, eye: 1.6, move: { f: 0, s: 0 }, keys: {} };
   const EYE = 1.6, PAD = 0.5, SPEED = 1.4;
   const walk1 = () => state.level !== "b";
+  const walk2 = () => state.level === "2";
   function pushOut(rects, r) {
     rects.forEach((q) => {
       const x0 = q.x0 - r, x1 = q.x1 + r, z0 = q.z0 - r, z1 = q.z1 + r;
@@ -811,6 +935,7 @@
     });
   }
   function floorAt(x, z) {
+    if (walk2()) return F2;
     if (walk1()) return F1;
     const G = layout();
     if (x >= P.la) return G.yB;
@@ -821,6 +946,7 @@
     return 0;
   }
   function ceilAt(x) {
+    if (walk2()) return F2 + H2;
     if (walk1()) return F1 + H1;
     const G = layout();
     let c = Infinity;
@@ -828,6 +954,13 @@
     return c;
   }
   function clampFp() {
+    if (walk2()) {
+      const r = 0.25;
+      fp.x = Math.min(F2X1 - W2 - r, Math.max(F2X0 + W2 + r, fp.x));
+      fp.z = Math.min(F2Z1 - W2 - r, Math.max(F2Z0 + W2 + r, fp.z));
+      pushOut(solids2, r);
+      return;
+    }
     if (walk1()) {
       const r = 0.25;
       fp.x = Math.min(9 - W1 - r, Math.max(W1 + r, fp.x));
@@ -859,7 +992,10 @@
   function enterInside() {
     controls.enabled = false;
     camera.fov = 70; camera.updateProjectionMatrix();
-    if (walk1()) {
+    if (walk2()) {
+      // at the top of the stair, in the common hall, facing the door of flat A
+      fp.x = 6.3; fp.z = 1.25; fp.yaw = fp.tYaw = -1.57; fp.pitch = fp.tPitch = -0.05;
+    } else if (walk1()) {
       // just inside the main door, looking down the hall toward the street side
       fp.x = 4.0; fp.z = 3.0; fp.yaw = fp.tYaw = 0.25; fp.pitch = fp.tPitch = -0.05;
     } else {
@@ -934,7 +1070,8 @@
       if (wasIn) exitInside();
       state.ceiling = false;
       const siteView = state.level !== "b";
-      const cx = siteView ? ox + 4.25 : 0, cy = siteView ? G0 : 0.4, cz = siteView ? 1.25 : 0, dd = siteView ? 17 : d;
+      const up = state.level === "2" || state.level === "all";
+      const cx = siteView ? ox + 4.5 : 0, cy = siteView ? (up ? G0 + 2.5 : G0) : 0.4, cz = siteView ? 1.25 : 0, dd = siteView ? (up ? 20 : 17) : d;
       controls.target.set(cx, cy, cz);
       if (kind === "top") camera.position.set(cx, cy + dd * 1.9, cz + 0.01);
       else if (kind === "side") camera.position.set(cx, cy + 0.8, cz + dd * 1.6);
@@ -949,7 +1086,7 @@
   document.getElementById("v-top").onclick = () => view("top");
   document.getElementById("v-side").onclick = () => view("side");
   document.getElementById("t-ceil").onclick = () => { state.ceiling = !state.ceiling; applyVis(); setPressed(); };
-  ["all", "1", "b"].forEach((k) => (document.getElementById("lv-" + k).onclick = () => {
+  ["all", "2", "1", "b"].forEach((k) => (document.getElementById("lv-" + k).onclick = () => {
     state.level = k;
     view(state.view === "in" ? "in" : state.view);
   }));
@@ -1078,8 +1215,11 @@
       `<tr><td><b>Таҳхона</b></td><td class="n"><b>${fmt(aA + aB)} м²</b></td><td class="n"><b>${fmt(vA + vB)} м³</b></td></tr>` +
       `<tr><td>Ошёнаи 1 · 9 × 8 (бо девор)</td><td class="n">72 м²</td><td class="n">${fmt(72 * H1F)} м³</td></tr>` +
       `<tr><td>Ошёнаи 1, масоҳати муфид</td><td class="n">55,3 м²</td><td class="n">—</td></tr>` +
-      `<tr><td><b>Ҳамагӣ (бо девор)</b></td><td class="n"><b>${fmt(aA + aB + 72)} м²</b></td><td class="n"></td></tr>`;
+      `<tr><td>Ошёнаи 2 · 17 × 10 (бо девор)</td><td class="n">170 м²</td><td class="n">${fmt(170 * (H2 + SL2))} м³</td></tr>` +
+      `<tr><td>Ошёнаи 2: хонаи А / хонаи Б (тоза)</td><td class="n">≈ 73 / 57 м²</td><td class="n">—</td></tr>` +
+      `<tr><td><b>Ҳамагӣ (бо девор)</b></td><td class="n"><b>${fmt(aA + aB + 72 + 170)} м²</b></td><td class="n"></td></tr>`;
     const items = [
+      "Ошёнаи 2 (17 × 10 м, баландӣ 3,0 м): ду хонаи алоҳида аз даҳлези умумии назди зина. Хонаи А (чап): даҳлез → Ҳуҷраи 1 (34 м²) → Ҳуҷраи 2 (28 м², дарун-ба-дарун), ҳаммом бо ҳоҷатхона 2,4 × 1,8 м, ҷевон. Хонаи Б (рост): Ҳуҷраи 1 (35 м²) → Ҳуҷраи 2 (17 м², дарун-ба-дарун) → ҳаммом бо ҳоҷатхона 2,4 × 2,0 м.",
       "Ошёнаи 1: Ҳуҷраи 1 (меҳмонхона) 3 × 8 м, Ҳуҷраи 2 6 × 3 м, ошхона 4 × 2,5 м, даҳлез 8,5 м², зинаи U-шакл 2 × 3,5 м. Баландӣ 3,3 м.",
       `Шифти B ${fmt((P.ha - G.yBt) * 100, 0)} см пасттар аз шифти A аст.`,
       `Деворҳо (периметр, дарунӣ): ${fmt(2 * (P.la + P.lb) + 2 * P.w)} м. Ғафсии девор дар модел: ${fmt(T * 100, 0)} см.`,
@@ -1089,6 +1229,40 @@
     if (G.door) items.push(`Дари даромад: дар девори пеши A, ${fmt(DOOR_X)} м аз кунҷи чап, паҳнӣ ${fmt(DOOR_W * 100, 0)} см, баландӣ ${fmt(G.door.h * 100, 0)} см.`);
     items.push("Тирезаҳо ва чароғҳо намуна мебошанд. Ҷояшонро гӯед, дуруст мекунам.");
     document.getElementById("calc-note").innerHTML = items.map((x) => `<li>${x}</li>`).join("");
+    structCalc();
+  }
+
+  // ---------- structure: preliminary sizes (rough, for pricing; the engineer decides) ----------
+  function structCalc() {
+    const q = 11;                       // kN/m² per floor: 20 cm slab, finish, walls, beams, live load
+    const levels = 2;                   // floor-2 slab and roof (add one for floor 3)
+    const nInner = 4.0 * (2 + 4.5) * q * levels;   // column 2Б: 4 m × (2 + 4,5) m, no column at 3Б
+    const nDrive = 4.0 * 2.0 * q * levels;          // driveway column (axis 1 or 5, row Б)
+    const R0 = 150;                     // kPa, assumed soil (loess) — check on site
+    const aT = (nDrive * 1.5 * 1.15) / R0;          // with floor 3 later (×1,5)
+    const side = Math.ceil(Math.sqrt(aT) * 10) / 10;
+    const rows = [
+      ["Сутун (стойка), ошёнаи 1 ва 2", "40 × 40", "8 + 14", "8 Ø16 A500; хомут Ø8 ҳар 10 см дар 60 см назди гиреҳ, дар мобайн ҳар 20 см. Бетон B25"],
+      ["Сутуни гузаргоҳҳо (тирҳои 1 ва 5)", "40 × 40", "6", "8 Ø16; аз тумба то зери ригели ошёнаи 2"],
+      ["Ригел дар тӯли кӯча (тирҳои А, Б, В)", "40 × 50", "3 × 17 м", "поён 3 Ø16, боло 3 Ø16 + дар назди сутун 2 Ø16 илова; хомут Ø8 ҳар 10/20 см"],
+      ["Ригели тири Б байни 2 ва 4 (9 м, сутуни 3Б нест)", "40 × 80", "1 × 9 м", "поён 5 Ø20, боло 3 Ø16 (беҳтар: сутуни 3Б-ро баргардонед, он гоҳ 40 × 50)"],
+      ["Ригел ба умқ (тирҳои 1…5)", "40 × 50", "5 × 8 м", "поён 3 Ø16, боло 3 Ø16"],
+      ["Консол 2 м (тирҳои 1…5)", "40 × 60 → 40 × 40", "5", "боло 4 Ø20 (асосӣ), поён 2 Ø14; дар ригели дохилӣ ≥ 1,5 м анкер"],
+      ["Ригели канори консол", "30 × 40", "1 × 17 м", "4 Ø14"],
+      ["Плита (ошёнаи 2 ва бом)", "ғафсӣ 20", "2", "тӯр Ø12 ҳар 20 см, ду қабат"],
+      ["Тумба зери сутуни гузаргоҳ", `${fmt(side * 100, 0)} × ${fmt(side * 100, 0)} × 60`, "6", "тӯр Ø14 ҳар 15 см (поён); подколонник 50 × 50 то сатҳи замин; чуқурӣ ≥ 1,2 м"],
+      ["Балкаи таҳкурсӣ (байни тумбаҳо)", "40 × 50", "≈ 4 × 8 м", "4 Ø16; тумбаҳоро ба ҳам ва ба девори таҳхона мепайвандад (сейсмика)"],
+    ];
+    document.getElementById("struct").innerHTML = rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join("");
+    const notes = [
+      `Бор ба сутуни 2Б (ошёнаи 2 + бом): ≈ ${fmt(nInner, 0)} кН (≈ ${fmt(nInner / 10, 0)} т). Сутуни 40 × 40 B25 ≈ 2300 кН мебардорад — захира кофист.`,
+      `Бор ба сутуни гузаргоҳ: ≈ ${fmt(nDrive, 0)} кН; бо ошёнаи 3 ≈ ${fmt(nDrive * 1.5, 0)} кН. Бо хоки ${R0} кПа тумба ≈ ${fmt(aT, 1)} м² → ${fmt(side * 100, 0)} × ${fmt(side * 100, 0)} см.`,
+      "Сутунҳои тирҳои 2, 3, 4 бар деворҳо ва плитаи таҳхона меистанд: плитаи 15 см кам аст — зери ҳар сутун ғафсшавӣ ё тумба (≈ 180 × 180 × 50) лозим.",
+      "Сутунҳои тири 5 (гузаргоҳи рост) бар девори таҳхонаи B меафтанд — девор ва таҳкурсии он бояд барои ин бор ҳисоб шавад.",
+      "Хок дар Тоҷикистон аксар лёсс (нишастшаванда) аст: пеш аз сохтан таҳқиқи хок (геология) кунед.",
+      "Сутунҳои ошёнаи 1 дар гузаргоҳҳо «ошёнаи нарм» месозанд: муҳандис диафрагмаҳои сахт ё сутунҳои калонтар илова кунад.",
+    ];
+    document.getElementById("struct-note").innerHTML = notes.map((x) => `<li>${x}</li>`).join("");
   }
 
   // ---------- inputs ----------
@@ -1120,7 +1294,7 @@
   function applyMode() {
     const viewer = readShare();
     document.body.classList.toggle("viewer", viewer);
-    ["share-panel", "section-panel", "settings"].forEach((id) => (document.getElementById(id).hidden = viewer));
+    ["share-panel", "section-panel", "settings", "struct-panel"].forEach((id) => (document.getElementById(id).hidden = viewer));
     if (viewer) {
       const L = P.la + P.lb;
       document.getElementById("lead").textContent =
