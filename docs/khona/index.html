@@ -86,9 +86,9 @@
   .section-box { overflow-x: auto; }
   .section-box svg { display: block; width: 100%; min-width: 520px; height: auto; }
   .note { font-size: 13px; color: var(--muted); margin: 0; }
-  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .plans { display: grid; grid-template-columns: minmax(0, 760px); gap: 14px; }
   .plan { display: grid; gap: 6px; text-align: left; font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; min-width: 0; }
-  .plan.on { border-color: var(--fg); }
+  .plan.on { border-color: var(--line); }
   .plan svg { width: 100%; height: auto; display: block; font-family: var(--body); }
   .plan-h { font-weight: 600; font-family: var(--display); }
   .plan-n { font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -142,7 +142,7 @@
 <div class="wrap">
   <header>
     <h1>Хона</h1>
-    <p class="lead" id="lead">Ошёнаи 2: 17 × 10 м, ду хонаи алоҳида (ҳар кадом 2 ҳуҷраи дарун-ба-дарун, ҳаммом бо ҳоҷатхона), консол 2 м ба тарафи айвон. Ошёнаи 1: хонаи 9 × 8 м бо ду ҳуҷра, ошхона, даҳлез ва зина, айвон, боғча ва ду гузаргоҳи мошин. Таҳхона 13 × 8 м дар зери он: қисми 9 × 8 м бо баландии 2,50 м ва қисми 4 × 8 м (зери гузаргоҳи рост), ки 50 см пасттар аст. Сатҳро интихоб кунед, «Аз дарун»-ро пахш кунед.</p>
+    <p class="lead" id="lead">Ошёнаи 2: 17 × 10 м, се хонаи дуҳуҷрагӣ (ҳуҷраҳо дарун-ба-дарун, ҳаммом ва ҳоҷатхона), консол 2 м ба тарафи кӯча. Ошёнаи 1: хонаи 9 × 8 м бо ду ҳуҷра, ошхона, даҳлез ва зина, айвон, боғча ва ду гузаргоҳи мошин. Таҳхона 13 × 8 м дар зери он: қисми 9 × 8 м бо баландии 2,50 м ва қисми 4 × 8 м (зери гузаргоҳи рост), ки 50 см пасттар аст. Сатҳро интихоб кунед, «Аз дарун»-ро пахш кунед.</p>
   </header>
 
   <div class="stage" id="stage">
@@ -158,12 +158,6 @@
         <button type="button" id="lv-2" aria-pressed="false">Ошёнаи 2</button>
         <button type="button" id="lv-1" aria-pressed="false">Ошёнаи 1</button>
         <button type="button" id="lv-b" aria-pressed="false">Таҳхона</button>
-      </div>
-      <div class="grp" aria-label="Варианти ошёнаи 2">
-        <button type="button" id="var-1" aria-pressed="true">В1</button>
-        <button type="button" id="var-2" aria-pressed="false">В2</button>
-        <button type="button" id="var-3" aria-pressed="false">В3</button>
-        <button type="button" id="var-4" aria-pressed="false">Идея</button>
       </div>
       <div class="grp">
         <button type="button" id="t-ceil" aria-pressed="false">Шифт</button>
@@ -181,8 +175,8 @@
   </div>
 
   <div class="panel" id="plans-panel">
-    <h2>Ошёнаи 2 — вариантҳо</h2>
-    <p class="note">Ҳар хона: аз даҳлез ба Ҳуҷраи 1, аз Ҳуҷраи 1 ба Ҳуҷраи 2 (дарун-ба-дарун), ҳаммом бо ҳоҷатхона. Зина дар ҳамон ҷои ошёнаи 1. Вариантро пахш кунед — модел иваз мешавад.</p>
+    <h2>Ошёнаи 2</h2>
+    <p class="note">Се хонаи дуҳуҷрагӣ: аз даҳлези умумӣ ба Ҳуҷраи 1, аз Ҳуҷраи 1 ба Ҳуҷраи 2 (дарун-ба-дарун), ҳаммом ва ҳоҷатхона дар консоли 2 м ба тарафи кӯча. Зина дар ҳамон ҷои ошёнаи 1. Нақшаро пахш кунед — модел ошёнаи 2-ро нишон медиҳад.</p>
     <div class="plans" id="plans"></div>
   </div>
 
@@ -821,86 +815,6 @@
   // rooms: [flat, name, x0, z0, x1, z1] — flat "A", "B" or "C" (common hall with the stair)
   const VARS = [
     {
-      name: "Чап ва рост", z0: -4, z1: 6, w0: -4, w1: 6,
-      text: "Хонаи А тамоми тарафи чапро мегирад, хонаи Б — тарафи кӯчаи рост ва кунҷи қафо. Аз зина: дари А рӯ ба рӯ, дари Б ба чап.",
-      walls: [
-        [4.0, -3.7, 4.0, 5.7, [[2.6, 3.5], [4.2, 5.0]]],
-        [-3.7, 0, 4.0, 0, [[-1.5, -0.6], [2.5, 3.6]]],
-        [2.0, 0, 2.0, 5.7, []],
-        [4.0, 1.2, 12.7, 1.2, [[4.2, 5.0], [10.4, 11.3]]],
-        [9.0, 1.2, 9.0, 5.7, [[4.4, 5.2]]],
-        [4.0, 3.6, 9.0, 3.6, []],
-        [6.6, 3.6, 6.6, 5.7, []],
-      ],
-      rooms: [
-        ["A", "Ҳуҷраи 1", -3.7, -3.7, 4.0, 0], ["A", "Ҳуҷраи 2", -3.7, 0, 2.0, 5.7],
-        ["A", "Даҳлез + ошхона", 2.0, 0, 4.0, 5.7], ["A", "Ҳаммом", 4.0, 3.6, 6.6, 5.7],
-        ["B", "Ҳуҷраи 1 + ошхона", 4.0, -3.7, 12.7, 1.2], ["B", "Ҳуҷраи 2", 9.0, 1.2, 12.7, 5.7], ["B", "Ҳаммом", 6.6, 3.6, 9.0, 5.7],
-        ["C", "Зина", 4.0, 1.2, 9.0, 3.6],
-      ],
-      fix: [[4.9, 6.5, 5.0, 5.6, 0.55], [6.0, 6.5, 3.7, 4.25, 0.45], [4.9, 5.4, 3.7, 4.1, 0.85],
-            [6.7, 8.3, 5.0, 5.6, 0.55], [6.7, 7.25, 3.7, 4.25, 0.45], [8.4, 8.9, 3.7, 4.2, 0.85]],
-      kit: [[2.1, 2.7, 0.3, 2.6], [11.9, 12.6, -3.5, -1.2]],
-      win: { street: [[-2.6, -1.0], [1.0, 2.6], [6.0, 7.6], [10.0, 11.6]],
-             back: [[-2.8, -1.3], [-0.4, 1.1], [5.0, 5.8, 1.5, 2.2], [7.4, 8.2, 1.5, 2.2], [10.3, 11.8]],
-             left: [[-2.6, -1.0], [2.2, 3.8]], right: [[-2.6, -1.0], [2.6, 4.2]] },
-    },
-    {
-      name: "Пеш ва қафо", z0: -4, z1: 6, w0: -4, w1: 6,
-      text: "Хонаи А дар тарафи кӯча (тамоми 17 м), хонаи Б дар тарафи ҳавлӣ. Ҳарду дар аз майдончаи зина кушода мешаванд.",
-      walls: [
-        [-3.7, 0, 12.7, 0, [[4.2, 5.0]]],
-        [4.0, -3.7, 4.0, 0, [[-2.4, -1.5]]],
-        [10.6, -3.7, 10.6, -1.6, [[-3.0, -2.2]]],
-        [10.6, -1.6, 12.7, -1.6, []],
-        [4.0, 0, 4.0, 5.7, [[2.6, 3.5], [4.3, 5.2]]],
-        [4.0, 3.6, 9.0, 3.6, []],
-        [9.0, 0, 9.0, 3.6, []],
-        [9.0, 3.6, 12.7, 3.6, [[9.7, 10.6]]],
-        [11.0, 3.6, 11.0, 5.7, [[4.4, 5.2]]],
-      ],
-      rooms: [
-        ["A", "Ҳуҷраи 2", -3.7, -3.7, 4.0, 0], ["A", "Ҳуҷраи 1", 4.0, -3.7, 10.6, 0],
-        ["A", "Ҳаммом", 10.6, -3.7, 12.7, -1.6], ["A", "Ошхона", 10.6, -1.6, 12.7, 0],
-        ["B", "Ҳуҷраи 1", -3.7, 0, 4.0, 5.7], ["B", "Даҳлез + ошхона", 4.0, 3.6, 11.0, 5.7],
-        ["B", "Ҳуҷраи 2", 9.0, 0, 12.7, 3.6], ["B", "Ҳаммом", 11.0, 3.6, 12.7, 5.7],
-        ["C", "Зина", 4.0, 0, 9.0, 3.6],
-      ],
-      fix: [[10.7, 12.6, -3.6, -2.95, 0.55], [12.05, 12.6, -2.6, -2.05, 0.45], [11.3, 11.8, -2.1, -1.7, 0.85],
-            [11.1, 11.8, 3.7, 5.6, 0.55], [12.1, 12.6, 5.05, 5.6, 0.45], [12.1, 12.6, 3.7, 4.2, 0.85]],
-      kit: [[10.7, 12.6, -0.6, -0.1], [6.4, 8.9, 5.0, 5.6]],
-      win: { street: [[-2.6, -1.0], [0.6, 2.2], [5.4, 7.0], [8.0, 9.6], [11.2, 12.0, 1.5, 2.2]],
-             back: [[-2.8, -1.3], [0.0, 1.5], [5.6, 7.0], [7.4, 8.8], [11.4, 12.2, 1.5, 2.2]],
-             left: [[-2.6, -1.0], [1.5, 3.0]], right: [[-0.9, -0.2, 1.5, 2.2], [0.8, 2.4]] },
-    },
-    {
-      name: "Бо балкон", z0: -4, z1: 6, w0: -4, w1: 4,
-      text: "Хонаҳо дар 17 × 8 м, мисли ошёнаи 1; консоли 2 м ду балкони кушода мешавад. Ба балкон аз Ҳуҷраи 2 мебароед.",
-      walls: [
-        [4.0, -3.7, 4.0, 3.7, [[0.4, 1.3]]],
-        [-3.7, 0, 4.0, 0, [[-1.6, -0.7], [2.3, 3.3]]],
-        [1.5, 0, 1.5, 3.7, []],
-        [1.5, 1.6, 4.0, 1.6, [[2.4, 3.2]]],
-        [4.0, 0, 12.7, 0, [[4.3, 5.1], [7.9, 8.7], [10.5, 11.4]]],
-        [5.6, 0, 5.6, 1.5, []],
-        [5.6, 1.5, 9.0, 1.5, []],
-        [9.0, 0, 9.0, 3.7, []],
-      ],
-      rooms: [
-        ["A", "Ҳуҷраи 1", -3.7, -3.7, 4.0, 0], ["A", "Ҳуҷраи 2", -3.7, 0, 1.5, 3.7],
-        ["A", "Даҳлез", 1.5, 0, 4.0, 1.6], ["A", "Ҳаммом", 1.5, 1.6, 4.0, 3.7], ["A", "Балкон", -3.7, 4.0, 3.9, 5.9],
-        ["B", "Ҳуҷраи 1 + ошхона", 4.0, -3.7, 12.7, 0], ["B", "Ҳуҷраи 2", 9.0, 0, 12.7, 3.7],
-        ["B", "Ҳаммом", 5.6, 0, 9.0, 1.5], ["B", "Балкон", 4.1, 4.0, 12.7, 5.9],
-        ["C", "Зина", 4.0, 0, 9.0, 3.7],
-      ],
-      fix: [[1.6, 2.3, 1.7, 3.6, 0.55], [3.4, 3.9, 3.05, 3.6, 0.45], [3.4, 3.9, 1.7, 2.15, 0.85],
-            [7.2, 8.9, 0.8, 1.4, 0.55], [5.7, 6.25, 0.85, 1.4, 0.45], [6.5, 7.0, 1.0, 1.4, 0.85]],
-      kit: [[11.9, 12.6, -3.5, -1.4]],
-      win: { street: [[-2.6, -1.0], [1.0, 2.6], [6.0, 7.6], [10.0, 11.6]],
-             back: [[-2.4, -1.5, 0, 2.2], [-0.4, 1.0], [6.0, 7.6], [10.4, 11.3, 0, 2.2], [11.6, 12.4]],
-             left: [[-2.6, -1.0], [1.4, 2.8]], right: [[-2.6, -1.0], [1.4, 2.8]] },
-    },
-    {
       name: "Идеяи шумо", z0: -6, z1: 4, w0: -6, w1: 4,
       text: "Аз нақшаи дастии шумо: консоли 2 м ба тарафи кӯча (болои боғча), дар он ҳаммом ва ҳоҷатхона. Дар мобайн зина ва даҳлези умумӣ, се хонаи дуҳуҷрагӣ.",
       walls: [
@@ -935,7 +849,7 @@
              left: [[-2.8, -1.6], [1.0, 2.6]], right: [[-2.8, -1.6], [1.0, 2.6]] },
     },
   ];
-  let VAR = 3;
+  let VAR = 0;
   const roomArea = (r) => Math.max(0, (r[4] - r[2] - 0.1) * (r[5] - r[3] - 0.1));
   const FL = { A: "А", B: "Б", D: "В" };
   const flatsOf = (v) => ["A", "B", "D"].filter((f) => v.rooms.some((r) => r[0] === f));
@@ -1040,8 +954,9 @@
 
   // ---------- 2D plans of the three layouts ----------
   function drawPlans() {
-    const k = 30, pad = 14, W = 17 * k + 2 * pad, H = 12 * k + 2 * pad;
-    const X = (x) => pad + (x - F2X0) * k, Y = (z) => pad + (z + 6) * k;
+    const vz0 = Math.min(...VARS.map((v) => v.z0)), vz1 = Math.max(...VARS.map((v) => v.z1));
+    const k = 30, pad = 14, W = 17 * k + 2 * pad, H = (vz1 - vz0) * k + 2 * pad;
+    const X = (x) => pad + (x - F2X0) * k, Y = (z) => pad + (z - vz0) * k;
     const fill = { A: "var(--zone-a)", B: "var(--zone-b)", D: "#5f8f4e", C: "var(--muted)" };
     const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const html = VARS.map((v, i) => {
@@ -1073,26 +988,20 @@
       v.rooms.forEach((r) => {
         const [f, n, x0, z0, x1, z1] = r, cx = X((x0 + x1) / 2), cy = Y((z0 + z1) / 2);
         if (f === "C") { s += `<text transform="translate(${X(4.62)} ${Y(2.65)}) rotate(-90)" text-anchor="middle" font-size="9" fill="var(--fg)">умумӣ</text>`; return; }
-        const big = roomArea(r) > 8 && x1 - x0 > 2.6 && z1 - z0 > 2.6, fs = big ? 17 : 12;
+        const big = roomArea(r) > 8 && x1 - x0 > 2.6 && z1 - z0 > 2.6, fs = big ? 17 : 9.5;
         const vert = !big && (z1 - z0) > (x1 - x0) * 1.6;
         s += `<text ${vert ? `transform="translate(${cx + 4} ${cy}) rotate(-90)" x="0" y="0"` : `x="${cx}" y="${cy - (big ? 3 : -4)}"`} text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--fg)">${esc(big ? FL[f] + " · " + n : n)}</text>`;
         if (big) s += `<text x="${cx}" y="${cy + 17}" text-anchor="middle" font-size="15" fill="var(--muted)">${fmt(roomArea(r), 0)} м²</text>`;
       });
       s += `<text x="${X(F2X0) + 4}" y="${Y(v.z0) - 3}" font-size="10" fill="var(--muted)">кӯча ↑</text></svg>`;
       return `<button type="button" class="plan${i === VAR ? " on" : ""}" data-v="${i}" aria-pressed="${i === VAR}">
-        <span class="plan-h">Вариант ${i + 1} · ${esc(v.name)}</span>${s}
+        <span class="plan-h">Нақшаи ошёнаи 2</span>${s}
         <span class="plan-n">${flatLine(v)}</span>
         <span class="plan-t">${esc(v.text)}</span></button>`;
     }).join("");
     const box2 = document.getElementById("plans");
     box2.innerHTML = html;
-    box2.querySelectorAll(".plan").forEach((b) => (b.onclick = () => setVar(+b.dataset.v, true)));
-    ["1", "2", "3", "4"].forEach((n, i) => document.getElementById("var-" + n).setAttribute("aria-pressed", String(i === VAR)));
-  }
-  function setVar(i, show) {
-    VAR = i;
-    build();
-    if (show) { state.level = "2"; view(state.view === "in" ? "in" : "3d"); }
+    box2.querySelectorAll(".plan").forEach((b) => (b.onclick = () => { state.level = "2"; view(state.view === "in" ? "in" : "3d"); }));
   }
 
   // ---------- view state ----------
@@ -1285,7 +1194,6 @@
   document.getElementById("v-in").onclick = () => view("in");
   document.getElementById("v-top").onclick = () => view("top");
   document.getElementById("v-side").onclick = () => view("side");
-  ["1", "2", "3", "4"].forEach((n, i) => (document.getElementById("var-" + n).onclick = () => setVar(i, true)));
   document.getElementById("t-ceil").onclick = () => { state.ceiling = !state.ceiling; applyVis(); setPressed(); };
   ["all", "2", "1", "b"].forEach((k) => (document.getElementById("lv-" + k).onclick = () => {
     state.level = k;
@@ -1417,10 +1325,10 @@
       `<tr><td>Ошёнаи 1 · 9 × 8 (бо девор)</td><td class="n">72 м²</td><td class="n">${fmt(72 * H1F)} м³</td></tr>` +
       `<tr><td>Ошёнаи 1, масоҳати муфид</td><td class="n">55,3 м²</td><td class="n">—</td></tr>` +
       `<tr><td>Ошёнаи 2 · 17 × 10 (бо девор)</td><td class="n">170 м²</td><td class="n">${fmt(170 * (H2 + SL2))} м³</td></tr>` +
-      `<tr><td>Ошёнаи 2, вар. ${VAR + 1} (тоза)</td><td class="n" colspan="2">${flatLine(VARS[VAR])}</td></tr>` +
+      `<tr><td>Ошёнаи 2 (тоза)</td><td class="n" colspan="2">${flatLine(VARS[VAR])}</td></tr>` +
       `<tr><td><b>Ҳамагӣ (бо девор)</b></td><td class="n"><b>${fmt(aA + aB + 72 + 170)} м²</b></td><td class="n"></td></tr>`;
     const items = [
-      `Ошёнаи 2 (17 × 10 м, баландӣ 3,0 м), варианти ${VAR + 1} «${VARS[VAR].name}»: ${VARS[VAR].text} Се вариантро дар панели «Ошёнаи 2 — вариантҳо» муқоиса кунед.`,
+      `Ошёнаи 2 (17 × 10 м, баландӣ 3,0 м): ${VARS[VAR].text}`,
       "Ошёнаи 1: Ҳуҷраи 1 (меҳмонхона) 3 × 8 м, Ҳуҷраи 2 6 × 3 м, ошхона 4 × 2,5 м, даҳлез 8,5 м², зинаи U-шакл 2 × 3,5 м. Баландӣ 3,3 м.",
       `Шифти B ${fmt((P.ha - G.yBt) * 100, 0)} см пасттар аз шифти A аст.`,
       `Деворҳо (периметр, дарунӣ): ${fmt(2 * (P.la + P.lb) + 2 * P.w)} м. Ғафсии девор дар модел: ${fmt(T * 100, 0)} см.`,
