@@ -933,7 +933,7 @@
         const d = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 24), lamp);
         d.position.set(ox + cxm, yT - 0.02, czm); f2.add(d);
       }
-      const t = f === "C" ? "Зина ↓ · даҳлези умумӣ" : `${FL[f]} · ${n}${n.startsWith("Ҳуҷраи") ? " · " + fmt(roomArea(r), 0) + " м²" : ""}`;
+      const t = f === "C" ? "Зина ↓ · даҳлези умумӣ" : `${FL[f]} · ${n} · ${fmt(r[4] - r[2] - 0.1, 1)} × ${fmt(r[5] - r[3] - 0.1, 1)} м`;
       const sp = label(t, "#" + col[f].toString(16).padStart(6, "0"));
       sp.position.set(ox + cxm, y0 + (f === "C" ? 0.5 : 0.15), czm); f2dims.add(sp);
     });
@@ -955,7 +955,7 @@
   // ---------- 2D plans of the three layouts ----------
   function drawPlans() {
     const vz0 = Math.min(...VARS.map((v) => v.z0)), vz1 = Math.max(...VARS.map((v) => v.z1));
-    const k = 30, pad = 14, W = 17 * k + 2 * pad, H = (vz1 - vz0) * k + 2 * pad;
+    const k = 30, pad = 30, W = 17 * k + 2 * pad, H = (vz1 - vz0) * k + 2 * pad;
     const X = (x) => pad + (x - F2X0) * k, Y = (z) => pad + (z - vz0) * k;
     const fill = { A: "var(--zone-a)", B: "var(--zone-b)", D: "#5f8f4e", C: "var(--muted)" };
     const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -988,12 +988,23 @@
       v.rooms.forEach((r) => {
         const [f, n, x0, z0, x1, z1] = r, cx = X((x0 + x1) / 2), cy = Y((z0 + z1) / 2);
         if (f === "C") { s += `<text transform="translate(${X(4.62)} ${Y(2.65)}) rotate(-90)" text-anchor="middle" font-size="9" fill="var(--fg)">умумӣ</text>`; return; }
-        const big = roomArea(r) > 8 && x1 - x0 > 2.6 && z1 - z0 > 2.6, fs = big ? 17 : 9.5;
+        const big = roomArea(r) > 8 && x1 - x0 > 2.6 && z1 - z0 > 2.6, fs = big ? 15.5 : 9.5;
         const vert = !big && (z1 - z0) > (x1 - x0) * 1.6;
-        s += `<text ${vert ? `transform="translate(${cx + 4} ${cy}) rotate(-90)" x="0" y="0"` : `x="${cx}" y="${cy - (big ? 3 : -4)}"`} text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--fg)">${esc(big ? FL[f] + " · " + n : n)}</text>`;
-        if (big) s += `<text x="${cx}" y="${cy + 17}" text-anchor="middle" font-size="15" fill="var(--muted)">${fmt(roomArea(r), 0)} м²</text>`;
+        const size = `${fmt(x1 - x0 - 0.1, 1)} × ${fmt(z1 - z0 - 0.1, 1)} м`;
+        const at = (dy) => vert ? `transform="translate(${cx + dy} ${cy}) rotate(-90)" x="0" y="0"` : `x="${cx}" y="${cy + dy}"`;
+        if (big) {
+          s += `<text ${at(-10)} text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--fg)">${esc(FL[f] + " · " + n)}</text>`;
+          s += `<text ${at(10)} text-anchor="middle" font-size="15" font-weight="600" fill="var(--fg)">${size}</text>`;
+          s += `<text ${at(28)} text-anchor="middle" font-size="14" fill="var(--muted)">${fmt(roomArea(r), 1)} м²</text>`;
+        } else {
+          s += `<text ${at(vert ? -2 : -3)} text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--fg)">${esc(n)}</text>`;
+          s += `<text ${at(vert ? 9 : 9)} text-anchor="middle" font-size="9" fill="var(--fg)">${size}</text>`;
+        }
       });
-      s += `<text x="${X(F2X0) + 4}" y="${Y(v.z0) - 3}" font-size="10" fill="var(--muted)">кӯча ↑</text></svg>`;
+      s += `<text x="${X(F2X1)}" y="${Y(v.z0) - 20}" text-anchor="end" font-size="11" fill="var(--muted)">кӯча ↑</text>`;
+      s += `<line x1="${X(F2X0)}" y1="${Y(v.z0) - 16}" x2="${X(F2X1)}" y2="${Y(v.z0) - 16}" stroke="var(--fg)"/><text x="${X(4.5)}" y="${Y(v.z0) - 20}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">17,0 м</text>`;
+      s += `<line x1="${X(F2X0) - 16}" y1="${Y(v.z0)}" x2="${X(F2X0) - 16}" y2="${Y(v.z1)}" stroke="var(--fg)"/><text transform="translate(${X(F2X0) - 20} ${Y((v.z0 + v.z1) / 2)}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">${fmt(v.z1 - v.z0, 1)} м</text>`;
+      s += `<p></p></svg>`.replace("<p></p>", "");
       return `<button type="button" class="plan${i === VAR ? " on" : ""}" data-v="${i}" aria-pressed="${i === VAR}">
         <span class="plan-h">Нақшаи ошёнаи 2</span>${s}
         <span class="plan-n">${flatLine(v)}</span>
