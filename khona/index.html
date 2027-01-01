@@ -178,6 +178,9 @@
     <h2>Ошёнаи 2</h2>
     <p class="note">Аз нақшаи дуюми дастии шумо. Аз хол ба ошхона, Ҳуҷраи 1, 2, 4 ва 5 медароед; ба Ҳуҷраи 3 аз Ҳуҷраи 2, ба Ҳуҷраи 6 аз Ҳуҷраи 5 (дарун-ба-дарун). Умқ: 1 м пеш + 8 м + 1 м пушт = 10 м. Нақшаро пахш кунед — модел ошёнаи 2-ро нишон медиҳад.</p>
     <div class="plans" id="plans"></div>
+    <h2>Андозаи ҳар ҳуҷра (аз девор то девор)</h2>
+    <div class="section-box plans"><table id="sizes"></table></div>
+    <ul class="note" id="sizes-sum"></ul>
   </div>
 
   <div class="panel" id="share-panel">
@@ -1056,9 +1059,37 @@
         <span class="plan-n">${flatLine(v)}</span>
         <span class="plan-t">${esc(v.text)}</span></button>`;
     }).join("");
+    drawSizes(VARS[VAR]);
     const box2 = document.getElementById("plans");
     box2.innerHTML = html;
     box2.querySelectorAll(".plan").forEach((b) => (b.onclick = () => { state.level = "2"; view(state.view === "in" ? "in" : "3d"); }));
+  }
+
+  // ---------- table of clear room sizes, with the sums that must give 17 m and 10 m ----------
+  function drawSizes(v) {
+    let prev = "", total = 0;
+    const rows = v.rooms.map((r) => {
+      const q = clear(r, v), a = roomArea(r), n = r[1] === "Ванна" ? `Ванна (назди ${prev})` : r[0] === "C" ? "Хол (бо зина)" : r[1];
+      prev = r[1]; total += a;
+      return { n, r, t: `<tr><td>${n}</td><td class="n"><b class="kx">${m2(q.x1 - q.x0)}</b></td><td class="n"><b class="kz">${m2(q.z1 - q.z0)}</b></td><td class="n">${m2(a)}</td></tr>` };
+    });
+    const key = (n) => n.startsWith("Ҳуҷраи") ? n : n.startsWith("Ванна") ? "Ҳуҷраи" + n.split("Ҳуҷраи")[1] + "я" : n.startsWith("Ошхона") ? "Я" : "Яя";
+    rows.sort((a, b) => key(a.n) < key(b.n) ? -1 : 1);
+    document.getElementById("sizes").innerHTML = `<thead><tr><th>Ҷой</th><th class="n">Дарозӣ, м</th><th class="n">Умқ, м</th><th class="n">Масоҳат, м²</th></tr></thead><tbody>` +
+      rows.map((x) => x.t).join("") + `<tr><td><b>Ҳамагӣ</b></td><td></td><td></td><td class="n"><b>${m2(total)}</b></td></tr></tbody>`;
+    // walk along a line from outer face to outer face: wall, room, wall, room …
+    const line = (i0, i1, lo, hi, from, to, at) => {
+      const hit = v.rooms.filter((r) => r[lo] < at && r[hi] > at).map((r) => clear(r, v)).sort((a, b) => a[i0] - b[i0]);
+      let cur = from, sum = 0; const out = [];
+      const put = (d, b) => { sum += d; out.push(b ? `<b>${m2(d)}</b>` : m2(d)); };
+      hit.forEach((q) => { put(q[i0] - cur, false); put(q[i1] - q[i0], true); cur = q[i1]; });
+      put(to - cur, false);
+      return out.join(" + ") + " = " + m2(sum) + " м";
+    };
+    document.getElementById("sizes-sum").innerHTML = [
+      ["Қатори кӯча", line("x0", "x1", 3, 5, F2X0, F2X1, -3)], ["Қатори мобайн", line("x0", "x1", 3, 5, F2X0, F2X1, 0)],
+      ["Қатори ҳавлӣ", line("x0", "x1", 3, 5, F2X0, F2X1, 3)], ["Умқ", line("z0", "z1", 2, 4, v.w0, v.w1, 0)],
+    ].map(([n, t]) => `<li>${n}: ${t}</li>`).join("") + "<li>Рақамҳои ғафс — ҳуҷраҳо, дигарон — ғафсии деворҳо (берунӣ 0,30, дохилӣ 0,20). Бе андова (штукатурка).</li>";
   }
 
   // ---------- view state ----------
