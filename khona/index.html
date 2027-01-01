@@ -178,7 +178,7 @@
     <h2>Ошёнаи 2</h2>
     <p class="note">Аз нақшаи дуюми дастии шумо. Аз хол ба ошхона, Ҳуҷраи 1, 2, 4 ва 5 медароед; ба Ҳуҷраи 3 аз Ҳуҷраи 2, ба Ҳуҷраи 6 аз Ҳуҷраи 5 (дарун-ба-дарун). Умқ: 1 м пеш + 8 м + 1 м пушт = 10 м. Нақшаро пахш кунед — модел ошёнаи 2-ро нишон медиҳад.</p>
     <div class="plans" id="plans"></div>
-    <h2>Андозаи ҳар ҳуҷра (аз девор то девор)</h2>
+    <h2>Андозаи ҳар ҳуҷра</h2>
     <div class="section-box plans"><table id="sizes"></table></div>
     <ul class="note" id="sizes-sum"></ul>
   </div>
@@ -824,21 +824,22 @@
       text: "Аз нақшаи дуюми дастии шумо: се қатори 3-метра. Дар мобайн хол бо зина, аз хол ба ошхона ва ҳуҷраҳо. Се ҳуҷра ваннаи худро дорад.",
       walls: [
         [-3.7, 1.6, 3.0, 1.6, []],
-        [8.6, 1.6, 12.7, 1.6, [[8.8, 9.7]]],
-        [-3.7, -1.6, 12.7, -1.6, [[3.2, 4.1], [7.65, 8.45]]],
+        [9.0, 1.6, 12.7, 1.6, [[9.15, 10.05]]],
+        [-3.7, -1.6, 12.7, -1.6, [[3.2, 4.1], [7.8, 8.7]]],
         [3.0, -4.7, 3.0, 4.7, [[-2.6, -1.75], [0.6, 1.45], [3.7, 4.6]]],
-        [8.6, -1.6, 8.6, 4.7, [[0.6, 1.45]]],
-        [6.5, -4.7, 6.5, -1.6, []],
+        [9.0, -1.6, 9.0, 4.7, [[0.6, 1.45]]],
+        [6.7, -4.7, 6.7, -1.6, []],
         [-2.4, -4.7, -2.4, -1.6, [[-2.6, -1.9]]],
         [11.5, -4.7, 11.5, -1.6, [[-2.6, -1.9]]],
         [11.6, 1.6, 11.6, 4.7, [[2.3, 3.0]]],
       ],
+      // last item: size from the sketch [length, depth], wall thickness not taken off
       rooms: [
-        ["A", "Ошхона", -3.7, 1.6, 3.0, 4.7], ["A", "Ҳуҷраи 1", -3.7, -1.6, 3.0, 1.6],
-        ["B", "Ҳуҷраи 2", 3.0, -4.7, 6.5, -1.6], ["B", "Ҳуҷраи 3", -2.4, -4.7, 3.0, -1.6], ["B", "Ванна", -3.7, -4.7, -2.4, -1.6],
-        ["D", "Ҳуҷраи 4", 6.5, -4.7, 11.5, -1.6], ["D", "Ванна", 11.5, -4.7, 12.7, -1.6],
-        ["A", "Ҳуҷраи 5", 8.6, -1.6, 12.7, 1.6], ["A", "Ҳуҷраи 6", 8.6, 1.6, 11.6, 4.7], ["A", "Ванна", 11.6, 1.6, 12.7, 4.7],
-        ["C", "Хол", 3.0, -1.6, 8.6, 4.7],
+        ["A", "Ошхона", -3.7, 1.6, 3.0, 4.7, [7, 3]], ["A", "Ҳуҷраи 1", -3.7, -1.6, 3.0, 1.6, [7, 3]],
+        ["B", "Ҳуҷраи 2", 3.0, -4.7, 6.7, -1.6, [4, 3]], ["B", "Ҳуҷраи 3", -2.4, -4.7, 3.0, -1.6, [5.8, 3]], ["B", "Ванна", -3.7, -4.7, -2.4, -1.6, [1.2, 3]],
+        ["D", "Ҳуҷраи 4", 6.7, -4.7, 11.5, -1.6, [4.9, 3]], ["D", "Ванна", 11.5, -4.7, 12.7, -1.6, [1.1, 3]],
+        ["A", "Ҳуҷраи 5", 9.0, -1.6, 12.7, 1.6, [4, 3]], ["A", "Ҳуҷраи 6", 9.0, 1.6, 11.6, 4.7, [3, 3]], ["A", "Ванна", 11.6, 1.6, 12.7, 4.7, [1, 3]],
+        ["C", "Хол", 3.0, -1.6, 9.0, 4.7, [6, 6.2]],
       ],
       fix: [[-3.65, -2.95, -4.6, -3.1, 0.55], [-3.65, -3.25, -2.95, -2.5, 0.85], [-3.65, -3.1, -2.25, -1.8, 0.45],
             [12.0, 12.65, -4.6, -3.1, 0.55], [12.25, 12.65, -2.95, -2.5, 0.85], [12.1, 12.65, -2.25, -1.8, 0.45],
@@ -862,7 +863,7 @@
   const roomArea = (r) => { const q = clear(r); return (q.x1 - q.x0) * (q.z1 - q.z0); };
   const FL = { A: "А", B: "Б", D: "В" };
   const flatsOf = (v) => ["A", "B", "D"].filter((f) => v.rooms.some((r) => r[0] === f));
-  const flatLine = (v) => `6 ҳуҷра, ошхона, хол ва 3 ванна · масоҳати тоза ≈ ${fmt(v.rooms.reduce((t, r) => t + roomArea(r), 0), 0)} м² (бо зина)`;
+  const flatLine = (v) => `6 ҳуҷра, ошхона, хол ва 3 ванна · 17 × 10 м`;
   const flatArea = (v, f) => v.rooms.filter((r) => r[0] === f && r[1] !== "Балкон").reduce((t, r) => t + roomArea(r), 0);
 
   function buildF2() {
@@ -953,7 +954,7 @@
       [q.x0, q.x1 - 0.05].forEach((a) => bar(a, a + 0.05, zx - 0.1, zx + 0.1, DIMX));
       bar(xz - 0.025, xz + 0.025, q.z0, q.z1, DIMZ);
       [q.z0, q.z1 - 0.05].forEach((a) => bar(xz - 0.1, xz + 0.1, a, a + 0.05, DIMZ));
-      const lx = label(m2(q.x1 - q.x0), "#ffffff", DIMX), lz = label(m2(q.z1 - q.z0), "#ffffff", DIMZ);
+      const lx = label(m2(r[6][0]), "#ffffff", DIMX), lz = label(m2(r[6][1]), "#ffffff", DIMZ);
       [lx, lz].forEach((o) => { o.scale.multiplyScalar(small ? 0.6 : 0.85); o.renderOrder = 11; f2dims.add(o); });
       if (f === "C") {
         // free space: stair head to the opposite wall, and the passage beside the stair
@@ -1027,10 +1028,10 @@
         const ln = (a, b, c, d, cl) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${cl}"/>`;
         // red: size along the street, beside the upper wall
         s += ln(ax, ay + o, bx, ay + o, "dx") + ln(ax + 0.7, ay + o - tk, ax + 0.7, ay + o + tk, "dx") + ln(bx - 0.7, ay + o - tk, bx - 0.7, ay + o + tk, "dx");
-        s += `<text x="${cx + (small ? 4 : 0)}" y="${ay + o + fs}" text-anchor="middle" font-size="${fs}" font-weight="700" class="tx">${m2(q.x1 - q.x0)}</text>`;
+        s += `<text x="${cx + (small ? 4 : 0)}" y="${ay + o + fs}" text-anchor="middle" font-size="${fs}" font-weight="700" class="tx">${m2(r[6][0])}</text>`;
         // blue: depth, beside the left wall
         s += ln(ax + o, ay, ax + o, by, "dz") + ln(ax + o - tk, ay + 0.7, ax + o + tk, ay + 0.7, "dz") + ln(ax + o - tk, by - 0.7, ax + o + tk, by - 0.7, "dz");
-        s += `<text transform="translate(${ax + o + fs - 1} ${cy + (small ? 5 : 0)}) rotate(-90)" text-anchor="middle" font-size="${fs}" font-weight="700" class="tz">${m2(q.z1 - q.z0)}</text>`;
+        s += `<text transform="translate(${ax + o + fs - 1} ${cy + (small ? 5 : 0)}) rotate(-90)" text-anchor="middle" font-size="${fs}" font-weight="700" class="tz">${m2(r[6][1])}</text>`;
         if (f === "C") {
           const zl = Y(2.6), sx = X(SHAFT.x0), xl = X(6.8), sz = Y(SHAFT.z0);
           s += ln(ax, zl, sx, zl, "df") + ln(ax + 0.7, zl - tk, ax + 0.7, zl + tk, "df") + ln(sx - 0.7, zl - tk, sx - 0.7, zl + tk, "df");
@@ -1046,7 +1047,7 @@
         if (small && bx - ax < 42) { s += `<text transform="translate(${bx - 5} ${cy + 5}) rotate(-90)" text-anchor="middle" font-size="9" font-weight="600" fill="var(--fg)">${esc(n)}</text>`; return; }
         if (small) { s += `<text x="${cx + 6}" y="${cy + 10}" text-anchor="middle" font-size="${bx - ax < 50 ? 6.6 : 7.5}" font-weight="600" fill="var(--fg)">${n === "Ҳоҷатхона" ? "Ҳоҷат" : esc(n)}</text>`; return; }
         s += `<text x="${cx + 8}" y="${cy + 6}" text-anchor="middle" font-size="${bx - ax < 100 ? 11 : 13}" font-weight="600" fill="var(--fg)">${esc(n)}</text>`;
-        s += `<text x="${cx + 8}" y="${cy + 22}" text-anchor="middle" font-size="12" fill="var(--muted)">${fmt(roomArea(r), 1)} м²</text>`;
+        s += `<text x="${cx + 8}" y="${cy + 22}" text-anchor="middle" font-size="12" fill="var(--muted)">${fmt(r[6][0] * r[6][1], 1)} м²</text>`;
       });
       s += `<text x="${X(F2X1)}" y="${Y(v.z0) - 20}" text-anchor="end" font-size="11" fill="var(--muted)">кӯча ↑</text>`;
       s += `<line x1="${X(F2X0)}" y1="${Y(v.z0) - 16}" x2="${X(F2X1)}" y2="${Y(v.z0) - 16}" class="dx"/><text x="${X(4.5)}" y="${Y(v.z0) - 20}" text-anchor="middle" font-size="13" font-weight="700" class="tx">17,00 м</text>`;
@@ -1054,7 +1055,7 @@
       s += "</svg>";
       return `<button type="button" class="plan${i === VAR ? " on" : ""}" data-v="${i}" aria-pressed="${i === VAR}">
         <span class="plan-h">Нақшаи ошёнаи 2</span>
-        <span class="plan-k"><b class="kx">Сурх</b> — дарозӣ дар тӯли кӯча, м · <b class="kz">Кабуд</b> — умқ (аз кӯча ба ҳавлӣ), м · <b class="kf">Бунафш</b> — ҷойи озоди назди зина, м. Аз девор то девор.</span>
+        <span class="plan-k"><b class="kx">Сурх</b> — дарозӣ дар тӯли кӯча, м · <b class="kz">Кабуд</b> — умқ (аз кӯча ба ҳавлӣ), м · <b class="kf">Бунафш</b> — ҷойи озоди назди зина, м. Ғафсии деворҳо аз андозаҳо кам карда нашудааст.</span>
         <span class="plan-s">${s}</span>
         <span class="plan-n">${flatLine(v)}</span>
         <span class="plan-t">${esc(v.text)}</span></button>`;
@@ -1065,31 +1066,24 @@
     box2.querySelectorAll(".plan").forEach((b) => (b.onclick = () => { state.level = "2"; view(state.view === "in" ? "in" : "3d"); }));
   }
 
-  // ---------- table of clear room sizes, with the sums that must give 17 m and 10 m ----------
+  // ---------- table of room sizes as in the sketch, with the real gap between walls beside them ----------
   function drawSizes(v) {
-    let prev = "", total = 0;
+    let prev = "";
     const rows = v.rooms.map((r) => {
-      const q = clear(r, v), a = roomArea(r), n = r[1] === "Ванна" ? `Ванна (назди ${prev})` : r[0] === "C" ? "Хол (бо зина)" : r[1];
-      prev = r[1]; total += a;
-      return { n, r, t: `<tr><td>${n}</td><td class="n"><b class="kx">${m2(q.x1 - q.x0)}</b></td><td class="n"><b class="kz">${m2(q.z1 - q.z0)}</b></td><td class="n">${m2(a)}</td></tr>` };
+      const q = clear(r, v), n = r[1] === "Ванна" ? `Ванна (назди ${prev})` : r[0] === "C" ? "Хол (бо зина)" : r[1];
+      prev = r[1];
+      return { n, t: `<tr><td>${n}</td><td class="n"><b class="kx">${m2(r[6][0])}</b></td><td class="n"><b class="kz">${m2(r[6][1])}</b></td><td class="n">${m2(q.x1 - q.x0)} × ${m2(q.z1 - q.z0)}</td></tr>` };
     });
     const key = (n) => n.startsWith("Ҳуҷраи") ? n : n.startsWith("Ванна") ? "Ҳуҷраи" + n.split("Ҳуҷраи")[1] + "я" : n.startsWith("Ошхона") ? "Я" : "Яя";
     rows.sort((a, b) => key(a.n) < key(b.n) ? -1 : 1);
-    document.getElementById("sizes").innerHTML = `<thead><tr><th>Ҷой</th><th class="n">Дарозӣ, м</th><th class="n">Умқ, м</th><th class="n">Масоҳат, м²</th></tr></thead><tbody>` +
-      rows.map((x) => x.t).join("") + `<tr><td><b>Ҳамагӣ</b></td><td></td><td></td><td class="n"><b>${m2(total)}</b></td></tr></tbody>`;
-    // walk along a line from outer face to outer face: wall, room, wall, room …
-    const line = (i0, i1, lo, hi, from, to, at) => {
-      const hit = v.rooms.filter((r) => r[lo] < at && r[hi] > at).map((r) => clear(r, v)).sort((a, b) => a[i0] - b[i0]);
-      let cur = from, sum = 0; const out = [];
-      const put = (d, b) => { sum += d; out.push(b ? `<b>${m2(d)}</b>` : m2(d)); };
-      hit.forEach((q) => { put(q[i0] - cur, false); put(q[i1] - q[i0], true); cur = q[i1]; });
-      put(to - cur, false);
-      return out.join(" + ") + " = " + m2(sum) + " м";
+    document.getElementById("sizes").innerHTML = `<thead><tr><th>Ҷой</th><th class="n">Дарозӣ, м</th><th class="n">Умқ, м</th><th class="n">Байни деворҳо, м</th></tr></thead><tbody>${rows.map((x) => x.t).join("")}</tbody>`;
+    const sum = (z) => {
+      const a = v.rooms.filter((r) => r[3] < z && r[5] > z).sort((p, q) => p[2] - q[2]).map((r) => r[6][0]);
+      return a.map(m2).join(" + ") + " = " + m2(a.reduce((t, x) => t + x, 0)) + " м";
     };
-    document.getElementById("sizes-sum").innerHTML = [
-      ["Қатори кӯча", line("x0", "x1", 3, 5, F2X0, F2X1, -3)], ["Қатори мобайн", line("x0", "x1", 3, 5, F2X0, F2X1, 0)],
-      ["Қатори ҳавлӣ", line("x0", "x1", 3, 5, F2X0, F2X1, 3)], ["Умқ", line("z0", "z1", 2, 4, v.w0, v.w1, 0)],
-    ].map(([n, t]) => `<li>${n}: ${t}</li>`).join("") + "<li>Рақамҳои ғафс — ҳуҷраҳо, дигарон — ғафсии деворҳо (берунӣ 0,30, дохилӣ 0,20). Бе андова (штукатурка).</li>";
+    document.getElementById("sizes-sum").innerHTML = [["Қатори кӯча", -3], ["Қатори мобайн", 0], ["Қатори ҳавлӣ", 3]]
+      .map(([n, z]) => `<li>${n}: ${sum(z)}</li>`).join("") +
+      "<li>Дарозӣ ва умқ — аз нақшаи шумо, бе ҳисоби девор. «Байни деворҳо» — ҷойи холие, ки пас аз сохтани деворҳо мемонад (барои устоҳо).</li>";
   }
 
   // ---------- view state ----------
