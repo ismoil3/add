@@ -82,7 +82,7 @@
   .note { font-size: 13px; color: var(--muted); margin: 0; }
   .plans { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .plan { display: grid; gap: 6px; text-align: left; font: inherit; color: var(--fg); background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 12px; cursor: pointer; min-width: 0; }
-  .plan.on { border-color: var(--line); }
+  .plan.on { border-color: var(--line); } .plan.on3 { border-color: var(--fg); }
   .plan svg { width: 100%; height: auto; display: block; font-family: var(--body); }
   .plans { --dx: #c62828; --dz: #1257c4; --df: #7b1fa2; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plans { --dx: #ff8f85; --dz: #8fb8ff; --df: #dba6ff; } }
@@ -142,7 +142,7 @@
 <div class="wrap">
   <header>
     <h1>Хона</h1>
-    <p class="lead" id="lead">Ошёнаи 2: 17 × 10 м, 6 ҳуҷра, ошхона, хол бо зина ва 3 ванна, консол 1 м пеш ва 1 м пушт. Ошёнаи 1: хонаи 9 × 8 м бо ду ҳуҷра, ошхона, даҳлез ва зина, айвон, боғча ва ду гузаргоҳи мошин. Таҳхона 13 × 8 м дар зери он: қисми 9 × 8 м бо баландии 2,50 м ва қисми 4 × 8 м (зери гузаргоҳи рост), ки 50 см пасттар аст. Сатҳро интихоб кунед, «Аз дарун»-ро пахш кунед.</p>
+    <p class="lead" id="lead">Ошёнаи 3: се вариант бо пентхаус, сауна ва ду анбори об. Ошёнаи 2: 17 × 10 м, 6 ҳуҷра, ошхона, хол бо зина ва 3 ванна, консол 1 м пеш ва 1 м пушт. Ошёнаи 1: хонаи 9 × 8 м бо ду ҳуҷра, ошхона, даҳлез ва зина, айвон, боғча ва ду гузаргоҳи мошин. Таҳхона 13 × 8 м дар зери он: қисми 9 × 8 м бо баландии 2,50 м ва қисми 4 × 8 м (зери гузаргоҳи рост), ки 50 см пасттар аст. Сатҳро интихоб кунед, «Аз дарун»-ро пахш кунед.</p>
   </header>
 
   <div class="stage" id="stage">
@@ -155,9 +155,15 @@
       </div>
       <div class="grp">
         <button type="button" id="lv-all" aria-pressed="true">Ҳама</button>
+        <button type="button" id="lv-3" aria-pressed="false">Ошёнаи 3</button>
         <button type="button" id="lv-2" aria-pressed="false">Ошёнаи 2</button>
         <button type="button" id="lv-1" aria-pressed="false">Ошёнаи 1</button>
         <button type="button" id="lv-b" aria-pressed="false">Таҳхона</button>
+      </div>
+      <div class="grp" id="grp3" role="group" aria-label="Варианти ошёнаи 3" hidden>
+        <button type="button" id="var3-1" aria-pressed="true">В1</button>
+        <button type="button" id="var3-2" aria-pressed="false">В2</button>
+        <button type="button" id="var3-3" aria-pressed="false">В3</button>
       </div>
       <div class="grp">
         <button type="button" id="t-ceil" aria-pressed="false">Шифт</button>
@@ -172,6 +178,14 @@
       <button type="button" data-m="-1,0" aria-label="Қафо" style="grid-area:b">▼</button>
     </div>
     <div class="hint" id="hint">Гардонидан: кашидан · Калон/хурд: ду ангушт ё чархак · Ҳаракат: ду ангушт ё тугмаи рост</div>
+  </div>
+
+  <div class="panel" id="plans3-panel">
+    <h2>Ошёнаи 3 — се вариант</h2>
+    <p class="note">Дар ҳар вариант: ҳуҷраи калон ва хурд, ошхона, хонаи паррандаҳо, сауна + души калон + ванна, ду анбори об дар ду кунҷи тарафи кӯча. Зина бо девор баста аст ва дар дорад (сурх). Хати канда — панҷараи пентхаус (1,10 м). Вариантро пахш кунед — модел иваз мешавад.</p>
+    <div class="plans" id="plans3"></div>
+    <div class="section-box plans"><table id="sizes3"></table></div>
+    <p class="note">Дарозӣ ва умқ — бе кам кардани деворҳо; «Байни деворҳо» — ҷойи холӣ, барои устоҳо.</p>
   </div>
 
   <div class="panel" id="plans-panel">
@@ -365,14 +379,14 @@
   scene.add(root);
   let ox = 0;
   // first floor (from the plan): ±0,000 sits on top of the basement ceiling
-  let f1, f1ceil, f1dims, f1base, fillB, stairDown, f2, f2roof, f2dims;
+  let f1, f1ceil, f1dims, f1base, fillB, stairDown, f2, f2roof, f2dims, f3, f3roof, f3dims;
   let G0 = 0, F1 = 0;               // ground level, finished floor of floor 1
   const H1 = 3.0, H1F = 3.3;         // clear height, floor-to-floor
   const W1 = 0.4, WI = 0.2;          // outer and inner wall thickness on floor 1
   let solids1 = [];                  // walls you can't walk through on floor 1 (plan rects)
   // floor 2: 17 × 10 m from axis 1 (x = −4) to axis 5 (x = 13), z −4 (street) … +6 (2 m console over the porch)
   const F2X0 = -4, F2X1 = 13, F2Z0 = -4, F2Z1 = 6, H2 = 3.0, W2 = 0.3, SL2 = 0.3;
-  let F2 = 0, solids2 = [];
+  let F2 = 0, solids2 = [], F3 = 0, solids3 = [];
 
   // box in plan coordinates: x along the 13 m, y up, z across the 8 m
   // m: material, a texture kind, or {top, side} kinds
@@ -460,8 +474,8 @@
         B(h.a, h.b, lo, lo + f, c0 - 0.01, c1 + 0.01, frame);
         B((h.a + h.b) / 2 - f / 2, (h.a + h.b) / 2 + f / 2, lo, hi, cm - 0.03, cm + 0.03, frame);
         B(h.a + f, h.b - f, lo + f, hi - f, cm - 0.01, cm + 0.01, glass, false);
-      } else if (h.type === "door") {
-        B(h.a + f, h.b - f, lo, hi - f, cm - 0.025, cm + 0.025, "wood"); S(h.a, h.b);
+      } else if (h.type === "door" || h.type === "leaf") {      // leaf: shown closed, but the walker may pass
+        B(h.a + f, h.b - f, lo, hi - f, cm - 0.025, cm + 0.025, "wood"); if (h.type === "door") S(h.a, h.b);
       }
       cur = h.b;
     });
@@ -556,8 +570,8 @@
     disposeAll(root);
     root = new THREE.Group(); walls = new THREE.Group(); ceiling = new THREE.Group(); dims = new THREE.Group();
     f1 = new THREE.Group(); f1ceil = new THREE.Group(); f1dims = new THREE.Group(); f1base = new THREE.Group(); fillB = new THREE.Group(); stairDown = new THREE.Group();
-    f2 = new THREE.Group(); f2roof = new THREE.Group(); f2dims = new THREE.Group();
-    root.add(walls, ceiling, dims, f1, f1ceil, f1dims, f1base, fillB, stairDown, f2, f2roof, f2dims);
+    f2 = new THREE.Group(); f2roof = new THREE.Group(); f2dims = new THREE.Group(); f3 = new THREE.Group(); f3roof = new THREE.Group(); f3dims = new THREE.Group();
+    root.add(walls, ceiling, dims, f1, f1ceil, f1dims, f1base, fillB, stairDown, f2, f2roof, f2dims, f3, f3roof, f3dims);
     scene.add(root);
 
     const G = layout();
@@ -684,6 +698,7 @@
 
     buildF1(G);
     buildF2();
+    buildF3();
     applyVis();
     drawSection(G);
     calc(G);
@@ -934,7 +949,8 @@
       box(f2, a - 0.01, b + 0.01, y0, yT, c - 0.01, d + 0.01, "concrete");
       solids2.push({ x0: a, x1: b, z0: c, z1: d });
     }));
-    box(f2roof, F2X0, F2X1, yT, yT + SL2, v.z0, v.z1, { top: "concrete", side: "plaster" });
+    const s3 = (a, b, c, d) => box(f2roof, a, b, yT, yT + SL2, c, d, { top: "tile", side: "plaster" });
+    s3(F2X0, F2X1, v.z0, SHAFT.z0); s3(F2X0, SHAFT.x0, SHAFT.z0, SHAFT.z1); s3(SHAFT.x1, F2X1, SHAFT.z0, SHAFT.z1); s3(F2X0, F2X1, SHAFT.z1, v.z1);
     // lights and names
     const col = { A: 0x8a5523, B: 0x2f5d86, D: 0x3f6f3a, C: 0x1d2420 };
     v.rooms.forEach((r) => {
@@ -1086,6 +1102,189 @@
       "<li>Дарозӣ ва умқ — аз нақшаи шумо, бе ҳисоби девор. «Байни деворҳо» — ҷойи холие, ки пас аз сохтани деворҳо мемонад (барои устоҳо).</li>";
   }
 
+  // ---------- floor 3: three layouts (rooms, sauna, birds, kitchen, 2 water tanks, closed stair, open penthouse) ----------
+  // rooms: [type, name, x0, z0, x1, z1] — R room, K kitchen, S wet rooms, G birds, W tank, C stair, P open terrace
+  // walls: [x0, z0, x1, z1, holes]; a hole with a third item is the stair door (real leaf)
+  const WET = [["sh", 10.9, 12.6, 3.2, 4.6, 0.08], ["tub", 11.9, 12.6, -0.4, 1.2, 0.55]];
+  const V3S = [
+    {
+      name: "Пентхаус ба тарафи кӯча", w0: -5, w1: 5,
+      text: "Ҳуҷраҳо ва сауна дар тарафи ҳавлӣ, пентхауси калон дар тарафи кӯча, байни ду анбори об.",
+      walls: [
+        [-3.7, 0, 0.8, 0, [[-0.9, -0.1]]], [0.8, 0, 0.8, 4.7, []], [0.8, 1.5, 8.7, 1.5, [[2.0, 2.9], [4.05, 4.95, 1]]], [3.9, 1.5, 3.9, 4.7, []],
+        [8.7, -2.7, 8.7, 4.7, [[-2.0, -1.1], [0.3, 1.1]]], [8.7, 0, 12.7, 0, []], [8.7, 2.6, 12.7, 2.6, [[9.2, 10.0], [10.9, 11.7]]], [10.6, 2.6, 10.6, 4.7, []],
+        [8.7, -2.7, 12.7, -2.7, []], [10.7, -4.7, 10.7, -2.7, [[-4.1, -3.4]]],
+        [-1.7, -4.7, -1.7, 0, [[-4.1, -3.4], [-1.8, -1.0]]], [-3.7, -2.7, -1.7, -2.7, []],
+      ],
+      rooms: [
+        ["R", "Ҳуҷраи калон", -3.7, 0, 0.8, 4.7], ["R", "Ҳуҷраи хурд", 0.8, 1.5, 3.9, 4.7], ["C", "Зина", 3.9, 1.5, 8.7, 4.7],
+        ["S", "Ванна", 8.7, 0, 12.7, 2.6], ["S", "Сауна", 8.7, 2.6, 10.6, 4.7], ["S", "Душ", 10.6, 2.6, 12.7, 4.7],
+        ["K", "Ошхона", 8.7, -2.7, 12.7, 0], ["G", "Паррандаҳо", -3.7, -2.7, -1.7, 0],
+        ["W", "Анбори об", -3.7, -4.7, -1.7, -2.7], ["W", "Анбори об", 10.7, -4.7, 12.7, -2.7],
+        ["P", "Пентхаус", -1.7, -4.7, 8.7, 0], ["P", "", 8.7, -4.7, 10.7, -2.7], ["P", "", 0.8, 0, 8.7, 1.5],
+      ],
+      items: [["wood", 8.9, 10.4, 4.0, 4.65, 0.45], ["sh", 10.9, 12.6, 3.4, 4.6, 0.08], ["tub", 11.95, 12.6, 0.3, 1.9, 0.55], ["tub", 10.1, 10.6, 0.15, 0.7, 0.45], ["tub", 10.9, 11.4, 0.15, 0.55, 0.85],
+              ["wood", 9.2, 12.6, -2.55, -1.95, 0.9], ["wood", -2.95, -2.85, -2.3, -0.5, 1.3], ["sofa", 2.0, 5.0, -4.4, -3.6, 0.45], ["wood", 2.8, 4.2, -3.0, -2.3, 0.4]],
+      win: { street: [], back: [[-2.6, -1.0], [1.6, 3.0], [5.4, 7.4], [11.3, 12.0, 1.5, 2.2]], left: [[-2.1, -0.7], [1.4, 3.0]], right: [[-1.7, -0.5], [1.0, 1.7, 1.5, 2.2]] },
+    },
+    {
+      name: "Пентхаус дар мобайн", w0: -5, w1: 5,
+      text: "Ҳуҷраҳо дар тарафи кӯча, ошхона болои ошхонаи ошёнаи 2. Пентхаус дар мобайн, кушода ба ҳавлӣ ва ба паҳлӯ.",
+      walls: [
+        [-3.7, -1.6, 12.7, -1.6, [[-3.0, -2.3], [-0.9, -0.1], [3.5, 4.4], [7.2, 8.1], [11.4, 12.1]]],
+        [-1.7, -4.7, -1.7, -1.6, []], [0.8, -4.7, 0.8, -1.6, []], [6.7, -4.7, 6.7, -1.6, []], [10.7, -4.7, 10.7, -1.6, []],
+        [8.7, -1.6, 8.7, 4.7, [[-0.6, 0.3]]], [3.9, 1.5, 12.7, 1.5, [[4.05, 4.95, 1], [9.3, 10.1], [10.95, 11.75]]], [10.7, 1.5, 10.7, 4.7, []],
+        [3.9, 1.5, 3.9, 4.7, []], [-3.7, 1.6, -0.2, 1.6, []], [-0.2, 1.6, -0.2, 4.7, [[2.5, 3.4]]],
+      ],
+      rooms: [
+        ["W", "Анбори об", -3.7, -4.7, -1.7, -1.6], ["G", "Паррандаҳо", -1.7, -4.7, 0.8, -1.6], ["R", "Ҳуҷраи калон", 0.8, -4.7, 6.7, -1.6],
+        ["R", "Ҳуҷраи хурд", 6.7, -4.7, 10.7, -1.6], ["W", "Анбори об", 10.7, -4.7, 12.7, -1.6],
+        ["K", "Ошхона", -3.7, 1.6, -0.2, 4.7], ["C", "Зина", 3.9, 1.5, 8.7, 4.7],
+        ["S", "Ванна", 8.7, -1.6, 12.7, 1.5], ["S", "Сауна", 8.7, 1.5, 10.7, 4.7], ["S", "Душ", 10.7, 1.5, 12.7, 4.7],
+        ["P", "Пентхаус", -3.7, -1.6, 3.9, 1.6], ["P", "", -0.2, 1.6, 3.9, 4.7], ["P", "", 3.9, -1.6, 8.7, 1.5],
+      ],
+      items: [["wood", 8.9, 10.5, 3.95, 4.65, 0.45], ["tub", 9.0, 9.5, -1.45, -0.95, 0.45], ["tub", 10.0, 10.5, -1.45, -1.05, 0.85],
+              ["wood", -3.6, -0.5, 1.75, 2.35, 0.9], ["wood", -1.2, -1.1, -4.3, -2.6, 1.3], ["sofa", -3.5, -2.7, -1.2, 1.2, 0.45], ["wood", -2.0, -1.3, -0.5, 0.6, 0.4]].concat(WET),
+      win: { street: [[-1.1, 0.2], [2.6, 5.0], [7.9, 9.5]], back: [[-2.8, -1.2], [5.4, 7.4], [11.3, 12.0, 1.5, 2.2]], left: [[2.6, 4.0]], right: [[-0.3, 0.4, 1.5, 2.2]] },
+    },
+    {
+      name: "Пентхаус аз кӯча то ҳавлӣ", w0: -5, w1: 5,
+      text: "Пентхаус аз кӯча то ҳавлӣ мегузарад ва ҳар ду тарафро мебинад. Ошхона ва ҳуҷраи хурд дар чап, ҳуҷраи калон ва сауна дар рост.",
+      walls: [
+        [-1.7, -4.7, -1.7, -2.7, [[-4.1, -3.4]]], [-3.7, -2.7, -0.4, -2.7, []], [-0.4, -2.7, -0.4, 4.7, [[-1.6, -0.7], [2.2, 3.1]]], [-3.7, 0.6, -0.4, 0.6, []],
+        [2.2, -4.7, 2.2, -1.4, []], [2.2, -1.4, 12.7, -1.4, [[4.5, 5.4], [7.75, 8.5], [11.4, 12.1]]], [7.6, -4.7, 7.6, -1.4, []], [10.7, -4.7, 10.7, -1.4, []],
+        [8.7, -1.4, 8.7, 4.7, [[-0.5, 0.4]]], [3.9, 1.5, 12.7, 1.5, [[4.05, 4.95, 1], [9.3, 10.1], [10.95, 11.75]]], [10.7, 1.5, 10.7, 4.7, []], [3.9, 1.5, 3.9, 4.7, []],
+      ],
+      rooms: [
+        ["W", "Анбори об", -3.7, -4.7, -1.7, -2.7], ["R", "Ҳуҷраи хурд", -3.7, -2.7, -0.4, 0.6], ["K", "Ошхона", -3.7, 0.6, -0.4, 4.7],
+        ["R", "Ҳуҷраи калон", 2.2, -4.7, 7.6, -1.4], ["G", "Паррандаҳо", 7.6, -4.7, 10.7, -1.4], ["W", "Анбори об", 10.7, -4.7, 12.7, -1.4],
+        ["C", "Зина", 3.9, 1.5, 8.7, 4.7], ["S", "Ванна", 8.7, -1.4, 12.7, 1.5], ["S", "Сауна", 8.7, 1.5, 10.7, 4.7], ["S", "Душ", 10.7, 1.5, 12.7, 4.7],
+        ["P", "Пентхаус", -0.4, -1.4, 3.9, 4.7], ["P", "", -0.4, -4.7, 2.2, -1.4], ["P", "", -1.7, -4.7, -0.4, -2.7], ["P", "", 3.9, -1.4, 8.7, 1.5],
+      ],
+      items: [["wood", 8.9, 10.5, 3.95, 4.65, 0.45], ["tub", 9.0, 9.5, -1.25, -0.75, 0.45], ["tub", 10.0, 10.5, -1.25, -0.85, 0.85],
+              ["wood", -3.6, -3.0, 0.9, 4.5, 0.9], ["wood", 9.6, 9.7, -4.3, -2.3, 1.3], ["sofa", 3.0, 3.7, 1.9, 4.4, 0.45], ["wood", 1.9, 2.5, 2.6, 3.7, 0.4]].concat(WET),
+      win: { street: [[3.6, 6.0], [8.4, 9.8]], back: [[-2.8, -1.2], [5.4, 7.4], [11.3, 12.0, 1.5, 2.2]], left: [[-1.9, -0.5], [1.6, 3.2]], right: [[-0.3, 0.4, 1.5, 2.2]] },
+    },
+  ];
+  let VAR3 = 0;
+  // size without taking off walls: outer faces and inner centre lines, so every row adds up to 17 × 10 m
+  const gross = (r) => [(r[4] > 12.6 ? 13 : r[4]) - (r[2] < -3.6 ? -4 : r[2]), (r[5] > 4.6 ? 5 : r[5]) - (r[3] < -4.6 ? -5 : r[3])];
+  const COL3 = { R: "#a8672d", K: "#b8860b", S: "#0f8a8a", G: "#3f7a35", W: "#1f5fbf", P: "#8a4fae", C: "#555f59" };
+  const pentArea = (v) => v.rooms.filter((r) => r[0] === "P").reduce((t, r) => { const g = gross(r); return t + g[0] * g[1]; }, 0);
+
+  // U-stair up one storey: 20 risers, landing at the right (same flights on floors 1 and 2)
+  function stairUp(parent, y0) {
+    const r = H1F / 20, tr = 0.26, a = 5.25, b = a + 10 * tr, st = { top: "wood", side: "plaster" }, th = 0.25;
+    for (let i = 1; i <= 10; i++) box(parent, a + (i - 1) * tr, a + i * tr, y0 + i * r - th, y0 + i * r, 1.6, 2.5, st);
+    box(parent, b, 8.6, y0 + 10 * r - th, y0 + 10 * r, 1.6, 3.6, st);
+    for (let j = 1; j <= 10; j++) box(parent, b - j * tr, b - (j - 1) * tr, y0 + (10 + j) * r - th, y0 + (10 + j) * r, 2.7, 3.6, st);
+    box(parent, a, b, y0, y0 + 10 * r + 0.95, 2.5, 2.7, "plaster");
+  }
+
+  function buildF3() {
+    const v = V3S[VAR3];
+    F3 = F2 + H2 + SL2; solids3 = [];
+    const y0 = F3, yT = F3 + H2, W = W2;
+    stairUp(f2, F2);
+    // outer edge: wall beside closed rooms, 1,1 m parapet beside the terrace
+    const win = (w) => ({ a: w[0], b: w[1], lo: w[2] !== undefined ? w[2] : 0.9, hi: w[3] !== undefined ? w[3] : 2.3, type: "win" });
+    [["street", "x", 3, -4.7, -5, -4.7], ["back", "x", 5, 4.7, 4.7, 5], ["left", "z", 2, -3.7, -4, -3.7], ["right", "z", 4, 12.7, 12.7, 13]].forEach(([side, ax, k, at, c0, c1]) => {
+      const i0 = ax === "x" ? 2 : 3, i1 = i0 + 2, lo = ax === "x" ? -3.7 : -4.7, hi = ax === "x" ? 12.7 : 4.7;
+      v.rooms.filter((r) => Math.abs(r[k] - at) < 0.01).forEach((r) => {
+        const open = r[0] === "P", e0 = r[i0] <= lo + 0.01, e1 = r[i1] >= hi - 0.01, d = open ? -0.1 : 0.1;
+        const a = e0 ? (ax === "x" ? lo - W : lo) : r[i0] - d, b = e1 ? (ax === "x" ? hi + W : hi) : r[i1] + d;
+        if (open) wallAlong(f3, ax, a, b, ax === "x" ? (c0 + (side === "back" ? 0.15 : 0)) : (c0 + (side === "right" ? 0.15 : 0)), ax === "x" ? (c1 - (side === "street" ? 0.15 : 0)) : (c1 - (side === "left" ? 0.15 : 0)), y0, y0 + 1.1, [], solids3);
+        else wallAlong(f3, ax, a, b, c0, c1, y0, yT, v.win[side].filter((w) => w[0] > a && w[1] < b).map(win), solids3);
+      });
+    });
+    v.walls.forEach(([x0, z0, x1, z1, holes]) => {
+      const hs = holes.map(([a, b, leaf]) => ({ a, b, lo: 0, hi: 2.1, type: leaf ? "leaf" : "open" }));
+      if (z0 === z1) wallAlong(f3, "x", x0, x1, z0 - 0.1, z0 + 0.1, y0, yT, hs, solids3);
+      else wallAlong(f3, "z", z0, z1, x0 - 0.1, x0 + 0.1, y0, yT, hs, solids3);
+    });
+    const white = new THREE.MeshStandardMaterial({ color: 0xf7f7f5, roughness: 0.3 }), cloth = new THREE.MeshStandardMaterial({ color: 0x6d7f8f, roughness: 0.95 });
+    v.items.forEach(([k, x0, x1, z0, z1, h]) => {
+      box(f3, x0, x1, y0, y0 + h, z0, z1, k === "wood" ? { top: "wood", side: "wood" } : k === "sofa" ? cloth : white);
+      if (k !== "sh") solids3.push({ x0, x1, z0, z1 });
+    });
+    const water = new THREE.MeshStandardMaterial({ color: 0x3b78c4, roughness: 0.45 });
+    v.rooms.filter((r) => r[0] === "W").forEach((r) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.5, 32), water), x = r[2] < 0 ? -2.95 : 11.95, z = -3.95;
+      m.position.set(ox + x, y0 + 0.85, z); m.castShadow = true; f3.add(m);
+      solids3.push({ x0: x - 0.65, x1: x + 0.65, z0: z - 0.65, z1: z + 0.65 });
+    });
+    // stair opening: rail on the two sides that have no wall right beside them; nothing goes higher
+    railing(5.1, 8.6, 3.6, 3.6, y0, 0.95, f3);
+    railing(5.1, 5.1, 1.6, 2.6, y0, 0.95, f3);
+    solids3.push({ x0: SHAFT.x0, x1: SHAFT.x1, z0: SHAFT.z0, z1: SHAFT.z1 });
+    // columns only where there is a closed room (they carry its roof)
+    [[-4, -3.6], [0, 0.4], [4.3, 4.7], [8.6, 9], [12.6, 13]].forEach(([a, b]) => [[-4, -3.6], [-0.2, 0.2], [3.6, 4]].forEach(([c, d]) => {
+      if (a === 4.3 && c === -0.2) return;
+      const x = (a + b) / 2, z = (c + d) / 2;
+      if (!v.rooms.some((r) => r[0] !== "P" && x > r[2] - 0.35 && x < r[4] + 0.35 && z >= r[3] - 0.1 && z <= r[5] + 0.1)) return;
+      box(f3, a - 0.01, b + 0.01, y0, yT, c - 0.01, d + 0.01, "concrete"); solids3.push({ x0: a, x1: b, z0: c, z1: d });
+    }));
+    v.rooms.forEach((r) => {
+      const [t, n, x0, z0, x1, z1] = r, g = gross(r), q = clear(r, v);
+      const X0 = x0 < -3.6 ? -4 : x0, X1 = x1 > 12.6 ? 13 : x1, Z0 = z0 < -4.6 ? -5 : z0, Z1 = z1 > 4.6 ? 5 : z1;
+      if (t !== "P") box(f3roof, X0 - (X0 > -4 ? 0.1 : 0), X1 + (X1 < 13 ? 0.1 : 0), yT, yT + 0.25, Z0 - (Z0 > -5 ? 0.1 : 0), Z1 + (Z1 < 5 ? 0.1 : 0), { top: "concrete", side: "plaster" });
+      if (!n) return;
+      const small = Math.min(g[0], g[1]) < 2.6, k = small ? 0.62 : 0.85, yD = t === "P" ? y0 + 1.15 : yT + 0.05;
+      const sp = label(n, COL3[t]); sp.scale.multiplyScalar(k); sp.position.set(ox + (x0 + x1) / 2 + 0.1, yD, (z0 + z1) / 2 + (small ? 0.25 : 0)); f3dims.add(sp);
+      if (t === "C") return;
+      const e = 0.12, bar = (a, b, c, d, col) => box(f3dims, a, b, yD, yD + 0.03, c, d, new THREE.MeshBasicMaterial({ color: new THREE.Color(col).convertSRGBToLinear() }), false);
+      bar(q.x0, q.x1, q.z0 + e - 0.025, q.z0 + e + 0.025, DIMX); bar(q.x0 + e - 0.025, q.x0 + e + 0.025, q.z0, q.z1, DIMZ);
+      const lx = label(m2(g[0]), "#ffffff", DIMX), lz = label(m2(g[1]), "#ffffff", DIMZ);
+      [lx, lz].forEach((o) => { o.scale.multiplyScalar(k); o.renderOrder = 11; f3dims.add(o); });
+      lx.position.set(ox + (q.x0 + q.x1) / 2, yD, q.z0 + e); lz.position.set(ox + q.x0 + e, yD, (q.z0 + q.z1) / 2);
+    });
+    drawPlans3();
+  }
+
+  function drawPlans3() {
+    const k = 30, pad = 28, W = 17 * k + 2 * pad, H = 10 * k + 2 * pad, X = (x) => pad + (x + 4) * k, Y = (z) => pad + (z + 5) * k;
+    const host = document.getElementById("plans3");
+    host.innerHTML = V3S.map((v, i) => {
+      let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ошёнаи 3, варианти ${i + 1}">`;
+      v.rooms.forEach((r) => (s += `<rect x="${X(r[2] < -3.6 ? -4 : r[2])}" y="${Y(r[3] < -4.6 ? -5 : r[3])}" width="${gross(r)[0] * k}" height="${gross(r)[1] * k}" fill="${COL3[r[0]]}" fill-opacity="${r[0] === "P" ? 0.1 : 0.24}"/>`));
+      const wl = (x0, z0, x1, z1, w, extra = "") => `<line x1="${X(x0)}" y1="${Y(z0)}" x2="${X(x1)}" y2="${Y(z1)}" stroke="var(--fg)" stroke-width="${w * k}" ${extra}/>`;
+      // outer edge: solid wall, or a dashed parapet beside the terrace
+      v.rooms.forEach((r) => {
+        const P = r[0] === "P", w = P ? 0.07 : 0.3, ex = P ? 'stroke-dasharray="6 4"' : 'stroke-linecap="butt"', i0 = P ? 0.04 : 0.15;
+        const a = r[2] < -3.6 ? -4 : r[2], b = r[4] > 12.6 ? 13 : r[4], c = r[3] < -4.6 ? -5 : r[3], d = r[5] > 4.6 ? 5 : r[5];
+        if (c === -5) s += wl(a, c + i0, b, c + i0, w, ex); if (d === 5) s += wl(a, d - i0, b, d - i0, w, ex);
+        if (a === -4) s += wl(a + i0, c, a + i0, d, w, ex); if (b === 13) s += wl(b - i0, c, b - i0, d, w, ex);
+      });
+      v.walls.forEach(([x0, z0, x1, z1, holes]) => {
+        const hz = z0 === z1, a0 = hz ? x0 : z0, a1 = hz ? x1 : z1, cuts = [[a0, a0], ...holes.slice().sort((p, q) => p[0] - q[0]), [a1, a1]];
+        for (let j = 0; j < cuts.length - 1; j++) if (cuts[j + 1][0] - cuts[j][1] > 0.01) s += hz ? wl(cuts[j][1], z0, cuts[j + 1][0], z0, 0.2) : wl(x0, cuts[j][1], x0, cuts[j + 1][0], 0.2);
+        holes.filter((h) => h[2]).forEach((h) => (s += `<path d="M${X(h[0])} ${Y(z0)} V${Y(z0 - (h[1] - h[0]))} A${(h[1] - h[0]) * k} ${(h[1] - h[0]) * k} 0 0 1 ${X(h[1])} ${Y(z0)}" fill="none" stroke="#c62828" stroke-width="1.6"/>`));
+      });
+      s += `<rect x="${X(5.1)}" y="${Y(1.6)}" width="${3.5 * k}" height="${2 * k}" fill="none" stroke="var(--muted)"/>`;
+      for (let x = 5.25; x < 7.9; x += 0.26) s += `<line x1="${X(x)}" y1="${Y(1.6)}" x2="${X(x)}" y2="${Y(3.6)}" stroke="var(--muted)" stroke-width="0.5"/>`;
+      v.rooms.forEach((r) => {
+        const [t, n] = r; if (!n) return;
+        const g = gross(r), q = clear(r, v), ax = X(q.x0), bx = X(q.x1), ay = Y(q.z0), by = Y(q.z1), cx = (ax + bx) / 2, cy = (ay + by) / 2, small = Math.min(g[0], g[1]) < 2.75, fs = small ? 9.5 : 13;
+        if (t === "W") s += `<circle cx="${X(r[2] < 0 ? -2.95 : 11.95)}" cy="${Y(-3.95)}" r="${0.65 * k}" fill="#1f5fbf" fill-opacity="0.35"/>`;
+        if (t === "C") { s += `<text x="${X(6.85)}" y="${Y(4.3)}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">Зина (баста)</text>`; return; }
+        s += `<line x1="${ax}" y1="${ay + 5}" x2="${bx}" y2="${ay + 5}" class="dx"/><text x="${cx + 4}" y="${ay + 5 + fs}" text-anchor="middle" font-size="${fs}" font-weight="700" class="tx">${m2(g[0])}</text>`;
+        s += `<line x1="${ax + 5}" y1="${ay}" x2="${ax + 5}" y2="${by}" class="dz"/><text transform="translate(${ax + 4 + fs} ${cy + 6}) rotate(-90)" text-anchor="middle" font-size="${fs}" font-weight="700" class="tz">${m2(g[1])}</text>`;
+        s += `<text x="${cx + 8}" y="${cy + (small ? 9 : 8)}" text-anchor="middle" font-size="${Math.min(small ? 9.5 : 13, (bx - ax - 20) / (n.length * 0.6)).toFixed(1)}" font-weight="600" fill="var(--fg)">${n}</text>`;
+        if (!small) s += `<text x="${cx + 8}" y="${cy + 23}" text-anchor="middle" font-size="11" fill="var(--muted)">${fmt(t === "P" ? pentArea(v) : g[0] * g[1], 1)} м²</text>`;
+      });
+      s += `<text x="${X(4.5)}" y="${Y(-5) - 8}" text-anchor="middle" font-size="13" font-weight="700" class="tx">17,00 м · кӯча ↑</text><text transform="translate(${X(-4) - 9} ${Y(0)}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" class="tz">10,00 м</text></svg>`;
+      return `<button type="button" class="plan${i === VAR3 ? " on3" : ""}" data-v="${i}" aria-pressed="${i === VAR3}"><span class="plan-h">Вариант ${i + 1} · ${v.name}</span><span class="plan-s">${s}</span><span class="plan-n">Пентхаус ≈ ${fmt(pentArea(v), 0)} м²</span><span class="plan-t">${v.text}</span></button>`;
+    }).join("");
+    host.querySelectorAll(".plan").forEach((b) => (b.onclick = () => setVar3(+b.dataset.v)));
+    [1, 2, 3].forEach((n) => document.getElementById("var3-" + n).setAttribute("aria-pressed", String(n - 1 === VAR3)));
+    const v = V3S[VAR3];
+    document.getElementById("sizes3").innerHTML = `<thead><tr><th>Ҷой (вариант ${VAR3 + 1})</th><th class="n">Дарозӣ, м</th><th class="n">Умқ, м</th><th class="n">Байни деворҳо, м</th></tr></thead><tbody>` +
+      v.rooms.filter((r) => r[1] && r[0] !== "P").map((r) => { const g = gross(r), q = clear(r, v), n = r[0] === "W" ? (r[2] < 0 ? "Анбори об (чап)" : "Анбори об (рост)") : r[0] === "C" ? "Зина (бо девор ва дар)" : r[1];
+        return `<tr><td>${n}</td><td class="n"><b class="kx">${m2(g[0])}</b></td><td class="n"><b class="kz">${m2(g[1])}</b></td><td class="n">${m2(q.x1 - q.x0)} × ${m2(q.z1 - q.z0)}</td></tr>`; }).join("") +
+      `<tr><td>Пентхаус (кушода)</td><td class="n" colspan="3">≈ ${fmt(pentArea(v), 0)} м²</td></tr></tbody>`;
+  }
+  function setVar3(i) { VAR3 = i; build(); state.level = "3"; view(state.view === "in" ? "in" : state.view); }
+
   // ---------- view state ----------
   const state = { ceiling: false, dims: true, view: "3d", level: "all" };
   function applyVis() {
@@ -1096,14 +1295,18 @@
     f1.visible = L !== "b";
     f1dims.visible = state.dims && L === "1";
     f1ceil.visible = L === "1" && state.ceiling;
-    f1base.visible = L === "1" || L === "2";
+    f1base.visible = L === "1" || L === "2" || L === "3";
     fillB.visible = L === "all";
-    f2.visible = L === "all" || L === "2";
+    f2.visible = L === "all" || L === "2" || L === "3";
     f2dims.visible = state.dims && L === "2";
-    f2roof.visible = L === "all" || (L === "2" && state.ceiling);
+    f2roof.visible = L === "all" || L === "3" || (L === "2" && state.ceiling);
+    f3.visible = L === "all" || L === "3";
+    f3roof.visible = L === "all" || (L === "3" && state.ceiling);
+    f3dims.visible = state.dims && L === "3";
+    document.getElementById("grp3").hidden = L !== "3";
   }
   function setPressed() {
-    ["all", "2", "1", "b"].forEach((k) => document.getElementById("lv-" + k).setAttribute("aria-pressed", String(state.level === k)));
+    ["all", "3", "2", "1", "b"].forEach((k) => document.getElementById("lv-" + k).setAttribute("aria-pressed", String(state.level === k)));
     ["3d", "in", "top", "side"].forEach((k) => document.getElementById("v-" + k).setAttribute("aria-pressed", String(state.view === k)));
     document.getElementById("t-ceil").setAttribute("aria-pressed", String(state.ceiling));
     document.getElementById("t-dim").setAttribute("aria-pressed", String(state.dims));
@@ -1115,7 +1318,7 @@
   const fp = { x: 4.45, z: 0, yaw: 0.9, pitch: -0.08, tYaw: 0.9, tPitch: -0.08, eye: 1.6, move: { f: 0, s: 0 }, keys: {} };
   const EYE = 1.6, PAD = 0.5, SPEED = 1.4;
   const walk1 = () => state.level !== "b";
-  const walk2 = () => state.level === "2";
+  const walk2 = () => state.level === "2", walk3 = () => state.level === "3";
   function pushOut(rects, r) {
     rects.forEach((q) => {
       const x0 = q.x0 - r, x1 = q.x1 + r, z0 = q.z0 - r, z1 = q.z1 + r;
@@ -1126,6 +1329,7 @@
     });
   }
   function floorAt(x, z) {
+    if (walk3()) return F3;
     if (walk2()) return F2;
     if (walk1()) return F1;
     const G = layout();
@@ -1137,6 +1341,7 @@
     return 0;
   }
   function ceilAt(x) {
+    if (walk3()) return F3 + H2;
     if (walk2()) return F2 + H2;
     if (walk1()) return F1 + H1;
     const G = layout();
@@ -1145,6 +1350,11 @@
     return c;
   }
   function clampFp() {
+    if (walk3()) {
+      fp.x = Math.min(12.45, Math.max(-3.45, fp.x)); fp.z = Math.min(4.45, Math.max(-4.45, fp.z));
+      pushOut(solids3, 0.25);
+      return;
+    }
     if (walk2()) {
       const r = 0.25;
       fp.x = Math.min(F2X1 - W2 - r, Math.max(F2X0 + W2 + r, fp.x));
@@ -1183,7 +1393,9 @@
   function enterInside() {
     controls.enabled = false;
     camera.fov = 70; camera.updateProjectionMatrix();
-    if (walk2()) {
+    if (walk3()) {
+      fp.x = 4.5; fp.z = 0.9; fp.yaw = fp.tYaw = -0.6; fp.pitch = fp.tPitch = -0.05;    // just outside the stair door
+    } else if (walk2()) {
       // at the top of the stair, in the common hall, facing the door of flat A
       fp.x = 4.6; fp.z = 3.0; fp.yaw = fp.tYaw = 0.0; fp.pitch = fp.tPitch = -0.05;
     } else if (walk1()) {
@@ -1261,8 +1473,8 @@
       if (wasIn) exitInside();
       state.ceiling = false;
       const siteView = state.level !== "b";
-      const up = state.level === "2" || state.level === "all";
-      const cx = siteView ? ox + 4.5 : 0, cy = siteView ? (up ? G0 + 2.5 : G0) : 0.4, cz = siteView ? 1.25 : 0, dd = siteView ? (state.level === "2" ? 15 : up ? 20 : 17) : d;
+      const up = state.level === "2" || state.level === "all" || state.level === "3";
+      const cx = siteView ? ox + 4.5 : 0, cy = siteView ? (state.level === "3" ? F3 - 1 : state.level === "all" ? G0 + 4 : up ? G0 + 2.5 : G0) : 0.4, cz = siteView ? 1.25 : 0, dd = siteView ? (state.level === "2" || state.level === "3" ? 15 : up ? 22 : 17) : d;
       controls.target.set(cx, cy, cz);
       if (kind === "top") camera.position.set(cx, cy + dd * 1.9, cz + 0.01);
       else if (kind === "side") camera.position.set(cx, cy + 0.8, cz + dd * 1.6);
@@ -1276,8 +1488,9 @@
   document.getElementById("v-in").onclick = () => view("in");
   document.getElementById("v-top").onclick = () => view("top");
   document.getElementById("v-side").onclick = () => view("side");
+  [1, 2, 3].forEach((n) => (document.getElementById("var3-" + n).onclick = () => setVar3(n - 1)));
   document.getElementById("t-ceil").onclick = () => { state.ceiling = !state.ceiling; applyVis(); setPressed(); };
-  ["all", "2", "1", "b"].forEach((k) => (document.getElementById("lv-" + k).onclick = () => {
+  ["all", "3", "2", "1", "b"].forEach((k) => (document.getElementById("lv-" + k).onclick = () => {
     state.level = k;
     view(state.view === "in" ? "in" : state.view);
   }));
@@ -1408,7 +1621,8 @@
       `<tr><td>Ошёнаи 1, масоҳати муфид</td><td class="n">55,3 м²</td><td class="n">—</td></tr>` +
       `<tr><td>Ошёнаи 2 · 17 × 10 (бо девор)</td><td class="n">170 м²</td><td class="n">${fmt(170 * (H2 + SL2))} м³</td></tr>` +
       `<tr><td>Ошёнаи 2 (тоза)</td><td class="n" colspan="2">${flatLine(VARS[VAR])}</td></tr>` +
-      `<tr><td><b>Ҳамагӣ (бо девор)</b></td><td class="n"><b>${fmt(aA + aB + 72 + 170)} м²</b></td><td class="n"></td></tr>`;
+      `<tr><td>Ошёнаи 3 · 17 × 10 (бо пентхаус)</td><td class="n">170 м²</td><td class="n">—</td></tr>` +
+      `<tr><td><b>Ҳамагӣ (бо девор)</b></td><td class="n"><b>${fmt(aA + aB + 72 + 340)} м²</b></td><td class="n"></td></tr>`;
     const items = [
       `Ошёнаи 2 (17 × 10 м, баландӣ 3,0 м): ${VARS[VAR].text}`,
       "Ошёнаи 1: Ҳуҷраи 1 (меҳмонхона) 3 × 8 м, Ҳуҷраи 2 6 × 3 м, ошхона 4 × 2,5 м, даҳлез 8,5 м², зинаи U-шакл 2 × 3,5 м. Баландӣ 3,3 м.",
@@ -1426,28 +1640,30 @@
   // ---------- structure: preliminary sizes (rough, for pricing; the engineer decides) ----------
   function structCalc() {
     const q = 11;                       // kN/m² per floor: 20 cm slab, finish, walls, beams, live load
-    const levels = 2;                   // floor-2 slab and roof (add one for floor 3)
+    const levels = 3;                   // floor-2 slab, floor-3 slab and roof
     const nInner = 4.0 * (2 + 4.5) * q * levels;   // column 2Б: 4 m × (2 + 4,5) m, no column at 3Б
     const nDrive = 4.0 * 2.0 * q * levels;          // driveway column (axis 1 or 5, row Б)
     const R0 = 150;                     // kPa, assumed soil (loess) — check on site
-    const aT = (nDrive * 1.5 * 1.15) / R0;          // with floor 3 later (×1,5)
+    const aT = (nDrive * 1.15) / R0;
     const side = Math.ceil(Math.sqrt(aT) * 10) / 10;
     const rows = [
-      ["Сутун (стойка), ошёнаи 1 ва 2", "40 × 40", "8 + 14", "8 Ø16 A500; хомут Ø8 ҳар 10 см дар 60 см назди гиреҳ, дар мобайн ҳар 20 см. Бетон B25"],
+      ["Сутун (стойка), ошёнаҳои 1, 2 ва 3", "40 × 40", "8 + 14 + то 14", "8 Ø16 A500; хомут Ø8 ҳар 10 см дар 60 см назди гиреҳ, дар мобайн ҳар 20 см. Бетон B25"],
       ["Сутуни гузаргоҳҳо (тирҳои 1 ва 5)", "40 × 40", "6", "8 Ø16; аз тумба то зери ригели ошёнаи 2"],
       ["Ригел дар тӯли кӯча (тирҳои А, Б, В)", "40 × 50", "3 × 17 м", "поён 3 Ø16, боло 3 Ø16 + дар назди сутун 2 Ø16 илова; хомут Ø8 ҳар 10/20 см"],
       ["Ригели тири Б байни 2 ва 4 (9 м, сутуни 3Б нест)", "40 × 80", "1 × 9 м", "поён 5 Ø20, боло 3 Ø16 (беҳтар: сутуни 3Б-ро баргардонед, он гоҳ 40 × 50)"],
       ["Ригел ба умқ (тирҳои 1…5)", "40 × 50", "5 × 8 м", "поён 3 Ø16, боло 3 Ø16"],
       ["Консол 1 м, пеш ва пушт (тирҳои 1…5)", "40 × 50 → 40 × 40", "10", "боло 3 Ø20 (асосӣ), поён 2 Ø14; дар ригели дохилӣ ≥ 1,0 м анкер"],
       ["Ригели канори консолҳо", "30 × 40", "2 × 17 м", "4 Ø14"],
-      ["Плита (ошёнаи 2 ва бом)", "ғафсӣ 20", "2", "тӯр Ø12 ҳар 20 см, ду қабат"],
+      ["Плита (ошёнаҳои 2, 3 ва бом)", "ғафсӣ 20", "3", "тӯр Ø12 ҳар 20 см, ду қабат"],
       ["Тумба зери сутуни гузаргоҳ", `${fmt(side * 100, 0)} × ${fmt(side * 100, 0)} × 60`, "6", "тӯр Ø14 ҳар 15 см (поён); подколонник 50 × 50 то сатҳи замин; чуқурӣ ≥ 1,2 м"],
       ["Балкаи таҳкурсӣ (байни тумбаҳо)", "40 × 50", "≈ 4 × 8 м", "4 Ø16; тумбаҳоро ба ҳам ва ба девори таҳхона мепайвандад (сейсмика)"],
     ];
     document.getElementById("struct").innerHTML = rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join("");
     const notes = [
-      `Бор ба сутуни 2Б (ошёнаи 2 + бом): ≈ ${fmt(nInner, 0)} кН (≈ ${fmt(nInner / 10, 0)} т). Сутуни 40 × 40 B25 ≈ 2300 кН мебардорад — захира кофист.`,
-      `Бор ба сутуни гузаргоҳ: ≈ ${fmt(nDrive, 0)} кН; бо ошёнаи 3 ≈ ${fmt(nDrive * 1.5, 0)} кН. Бо хоки ${R0} кПа тумба ≈ ${fmt(aT, 1)} м² → ${fmt(side * 100, 0)} × ${fmt(side * 100, 0)} см.`,
+      "Ригелҳо ва консолҳо барои як ошёна навишта шудаанд; зери ошёнаи 3 ҳамин қадар боз лозим аст.",
+      "Ҳар анбори об (≈ 2 м³) бо об ≈ 2 тонна аст: онро рост болои сутуни кунҷӣ гузоред, на дар канори консол.",
+      `Бор ба сутуни 2Б (ошёнаҳои 2, 3 ва бом): ≈ ${fmt(nInner, 0)} кН (≈ ${fmt(nInner / 10, 0)} т). Сутуни 40 × 40 B25 ≈ 2300 кН мебардорад — захира кофист.`,
+      `Бор ба сутуни гузаргоҳ: ≈ ${fmt(nDrive, 0)} кН (бо ошёнаи 3). Бо хоки ${R0} кПа тумба ≈ ${fmt(aT, 1)} м² → ${fmt(side * 100, 0)} × ${fmt(side * 100, 0)} см.`,
       "Сутунҳои тирҳои 2, 3, 4 бар деворҳо ва плитаи таҳхона меистанд: плитаи 15 см кам аст — зери ҳар сутун ғафсшавӣ ё тумба (≈ 180 × 180 × 50) лозим.",
       "Сутунҳои тири 5 (гузаргоҳи рост) бар девори таҳхонаи B меафтанд — девор ва таҳкурсии он бояд барои ин бор ҳисоб шавад.",
       "Хок дар Тоҷикистон аксар лёсс (нишастшаванда) аст: пеш аз сохтан таҳқиқи хок (геология) кунед.",
